@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.10</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.11</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -697,90 +697,90 @@ const SCENARIOS = [
     q:'What is the meaningful evaluation?',
     choices:[
       {text:'Accuracy is uninformative at this imbalance. Report precision, recall, F-beta with beta tuned to business cost, and PR-AUC; compare against the "always negative" baseline.',correct:true,why:'The trivial baseline of predicting "never anomaly" gets 99.4%. Any responsible evaluation reports the metrics that distinguish real learning from trivial guessing.'},
-      {text:'Accept the accuracy; it is above 99%.',trap:'metric_misuse',why:'Classic imbalanced-accuracy trap. The exam targets this pattern specifically.'},
-      {text:'Use AUROC alone; it is robust to imbalance.',trap:'metric_misuse',why:'AUROC is less sensitive to imbalance than accuracy but still overstates performance on severely imbalanced data; PR-AUC is the safer choice.'},
-      {text:'Require 99.5% accuracy next round.',trap:'metric_misuse',why:'Ratcheting the wrong metric does not fix anything.'}
+      {text:'Accept the 99.4% accuracy; it exceeds the documented project target and is the metric leadership has been tracking against the baseline.',trap:'metric_misuse',why:'Classic imbalanced-accuracy trap. The exam targets this pattern specifically; the trivial "always negative" baseline gets the same number.'},
+      {text:'Use AUROC alone for the evaluation; AUROC is widely documented as robust to class imbalance and is the standard metric in published anomaly-detection literature.',trap:'metric_misuse',why:'AUROC is less sensitive to imbalance than accuracy but still overstates performance on severely imbalanced data; PR-AUC is the safer choice.'},
+      {text:'Require 99.5% accuracy in the next training round; raising the documented threshold keeps pressure on the modeling team to push performance further.',trap:'metric_misuse',why:'Ratcheting the wrong metric does not fix anything; "always negative" still beats it without learning anything.'}
     ]},
   {id:'E02',domain:'evaluation',difficulty:2,
     narr:'A false positive costs an expensive inspection ($12K). A false negative risks a mission-critical failure ($8M).',
     q:'What drives your threshold selection?',
     choices:[
       {text:'Set the decision threshold where the expected cost is minimized, given the model&rsquo;s precision-recall curve and realistic base rates; move the threshold until FP/FN trade matches business cost.',correct:true,why:'CPMAI Evaluation uses business cost asymmetry to set operating points. Default 0.5 thresholds are almost never correct in high-consequence problems.'},
-      {text:'Default 0.5 threshold; that is standard.',trap:'metric_misuse',why:'0.5 is a default of the scoring function, not a business decision.'},
-      {text:'Maximize F1 regardless of cost.',trap:'metric_misuse',why:'F1 weighs precision and recall equally and has no notion of dollar cost.'},
-      {text:'Maximize accuracy.',trap:'metric_misuse',why:'Accuracy in an imbalanced, high-cost setting is catastrophic.'}
+      {text:'Default to the 0.5 probability threshold; that is the documented standard cut point in most binary-classification literature and validates against the baseline cleanly.',trap:'metric_misuse',why:'0.5 is a default of the scoring function, not a business decision. With a 666:1 cost asymmetry, 0.5 is almost certainly the wrong operating point.'},
+      {text:'Maximize F1 regardless of the cost asymmetry; F1 is the documented industry-standard metric for binary classification and balances both error types in a single objective.',trap:'metric_misuse',why:'F1 weighs precision and recall equally and has no notion of dollar cost. Equal weighting is exactly wrong when the cost ratio is 666:1.'},
+      {text:'Maximize raw accuracy across the labeled scrub history; accuracy is the simplest metric to communicate to leadership during the documented milestone review.',trap:'metric_misuse',why:'Accuracy in an imbalanced, high-cost setting is catastrophic. Communication simplicity is not a substitute for cost-weighted decision making.'}
     ]},
   {id:'E03',domain:'evaluation',difficulty:2,
     narr:'The team&rsquo;s dashboard evaluates the model on the same validation set they used to pick hyperparameters. They call the result the "final test score."',
     q:'What is wrong?',
     choices:[
       {text:'The validation set was used for model selection, so it can no longer give an unbiased generalization estimate. Hold out a separate, untouched test set and evaluate exactly once.',correct:true,why:'CPMAI Evaluation insists on a clean test set that is not seen during tuning. Repeated use of the same set inflates reported performance.'},
-      {text:'Not wrong; cross-validation fixes this.',trap:'conceptual',why:'CV addresses variance estimation, not test-set integrity.'},
-      {text:'Fine as long as the validation set is large.',trap:'conceptual',why:'Size does not purge selection bias.'},
-      {text:'Rename the set; problem solved.',trap:'governance_skipped',why:'Terminology does not change the mathematical reality.'}
+      {text:'Not wrong here; cross-validation on the same set fixes the bias because each fold acts as a validated independent evaluation of the tuned hyperparameters.',trap:'conceptual',why:'CV addresses variance estimation, not test-set integrity. Each fold is still inside the set used for selection; the test-set role requires data the search never touched.'},
+      {text:'Fine as long as the validation set is large enough; with sufficient samples the selection bias becomes negligible and the documented score validates as the final test number.',trap:'conceptual',why:'Size does not purge selection bias. A larger biased estimator is just a bigger biased estimator with tighter error bars.'},
+      {text:'Rename the set from "validation" to "test" in the project documentation; the data is the same, the role is just relabeled to match the milestone-review terminology.',trap:'governance_skipped',why:'Terminology does not change the mathematical reality. Renaming is documentation theater that hides the missing test-set integrity.'}
     ]},
   {id:'E04',domain:'evaluation',difficulty:3,
     narr:'Aggregate precision and recall look great. A security analyst notes performance is dramatically worse on one crew demographic subgroup.',
     q:'What do you do?',
     choices:[
       {text:'Run subgroup evaluation across protected and business-relevant slices and gate deployment on meeting per-subgroup performance bounds, not just aggregate metrics.',correct:true,why:'CPMAI Evaluation and Governance converge here: aggregate metrics can mask systematic harm. Subgroup evaluation is non-optional for high-stakes systems.'},
-      {text:'Ship it; aggregate looks good.',trap:'governance_skipped',why:'Shipping an aggregate-good, subgroup-bad model is exactly the fairness failure pattern the exam tests.'},
-      {text:'Remove the demographic data and ship.',trap:'governance_skipped',why:'Removing features does not remove disparate performance; proxies remain.'},
-      {text:'Adjust the threshold per subgroup silently.',trap:'governance_skipped',why:'Silent subgroup thresholds without disclosure and policy review are a governance failure.'}
+      {text:'Ship it; the documented aggregate precision and recall both look strong and clear the release threshold for production deployment of the anomaly classifier.',trap:'governance_skipped',why:'Shipping an aggregate-good, subgroup-bad model is exactly the fairness failure pattern the exam tests. Aggregate clearance does not validate per-subgroup performance.'},
+      {text:'Remove the demographic data column from training and ship the resulting model; without explicit demographic features the model cannot exhibit demographic disparities by definition.',trap:'governance_skipped',why:'Removing features does not remove disparate performance; proxies in the remaining features still encode demographic information indirectly.'},
+      {text:'Adjust the decision threshold per subgroup silently in production so all groups end up at parity in the dashboards visible to operators and the documented review.',trap:'governance_skipped',why:'Silent subgroup thresholds without disclosure and policy review are a governance failure. Hidden adjustments are not validated by anyone.'}
     ]},
   {id:'E05',domain:'evaluation',difficulty:2,
     narr:'Your model outputs probabilities. Operators ask "can I trust a 0.82 prediction to mean 82%?"',
     q:'What evaluation is required?',
     choices:[
       {text:'Calibration evaluation (reliability diagrams, Brier score, ECE). If poorly calibrated, apply Platt scaling or isotonic regression and re-evaluate.',correct:true,why:'Raw scores from many models (especially tree ensembles and modern neural nets) are not calibrated probabilities. For decision support, calibration is a required evaluation.'},
-      {text:'Trust the model output; it is a probability.',trap:'metric_misuse',why:'Model outputs are scores; they are probabilities only when calibrated.'},
-      {text:'Multiply all scores by 0.9 as a conservative adjustment.',trap:'conceptual',why:'Linear rescaling does not produce valid calibration.'},
-      {text:'Only calibrate if AUROC is below 0.8.',trap:'conceptual',why:'Calibration is orthogonal to AUROC.'}
+      {text:'Trust the documented model output as-is; it is a probability returned by the softmax layer, and operators can interpret 0.82 as meaning 82% confidence in the prediction.',trap:'metric_misuse',why:'Model outputs are scores; they are probabilities only when explicitly calibrated. Softmax outputs are not calibrated by default for most modern architectures.'},
+      {text:'Multiply all scores by 0.9 as a conservative adjustment so the model never overstates confidence; the rescaling validates that the operator-facing numbers are safer than raw outputs.',trap:'conceptual',why:'Linear rescaling does not produce valid calibration. The shape of the score distribution still does not match true probabilities; it is just shifted.'},
+      {text:'Only calibrate the model if AUROC is below 0.8; high AUROC indicates well-ordered scores, which validates that calibration is not the limiting factor for decision support.',trap:'conceptual',why:'Calibration is orthogonal to AUROC. A model can have AUROC of 0.95 and be wildly miscalibrated, since AUROC is rank-based and ignores absolute score values.'}
     ]},
   {id:'E06',domain:'evaluation',difficulty:3,
     narr:'Model A has AUROC 0.92; Model B has PR-AUC 0.41 on the same imbalanced task. The team wants to pick Model A.',
     q:'What is your read?',
     choices:[
       {text:'AUROC overstates performance under heavy imbalance. Prefer PR-AUC for decision support in imbalanced settings, and evaluate both models on the same metric before choosing.',correct:true,why:'Comparing models on different metrics is meaningless. Under imbalance, AUROC can stay high while the precision/recall tradeoff that operators care about is terrible.'},
-      {text:'A is better; AUROC is the standard metric.',trap:'metric_misuse',why:'Standard does not mean right for imbalance.'},
-      {text:'B is better; PR-AUC is always better than AUROC.',trap:'conceptual',why:'PR-AUC is not universally better; it is appropriate for imbalanced problems. The point is to compare on the same, appropriate metric.'},
-      {text:'Ensemble them.',trap:'conceptual',why:'Ensembling models you have not properly compared ignores the evaluation question.'}
+      {text:'A is better here; AUROC is the documented standard metric across binary-classification literature and is what the team\u2019s published baseline reports as well.',trap:'metric_misuse',why:'Standard does not mean right for imbalance. Under heavy class imbalance, AUROC stays flatteringly high while the precision-recall reality stays bad.'},
+      {text:'B is better; PR-AUC is always better than AUROC because PR-AUC focuses on the rare class that operators actually care about in production deployment.',trap:'conceptual',why:'PR-AUC is not universally better; it is appropriate for imbalanced problems. The real point is to compare both models on the same, appropriate metric.'},
+      {text:'Ensemble both A and B and use the combined score; ensembling captures the strengths of both models without forcing a metric-comparison argument with leadership.',trap:'conceptual',why:'Ensembling models you have not properly compared ignores the evaluation question. The metric mismatch is not solved by combining outputs from incomparable models.'}
     ]},
   {id:'E07',domain:'evaluation',difficulty:3,
     narr:'Your new model is 0.3 percentage points better than the baseline on a 500-example test set.',
     q:'How should you report this?',
     choices:[
       {text:'Estimate the uncertainty (bootstrap confidence interval or paired test). A 0.3pp difference at n=500 is almost certainly within noise; report that, and resist over-claiming.',correct:true,why:'Point estimates without uncertainty are misleading. CPMAI Evaluation expects honest reporting of statistical significance on held-out data.'},
-      {text:'Ship the new model; any improvement helps.',trap:'metric_misuse',why:'Noise is not improvement.'},
-      {text:'Report the 0.3pp lift headline-only.',trap:'governance_skipped',why:'Omitting uncertainty is a communication failure that misleads decision-makers.'},
-      {text:'Re-run on the same test set until the number is bigger.',trap:'metric_misuse',why:'That is test-set fishing and invalidates the measurement.'}
+      {text:'Ship the new model; any documented improvement helps and a 0.3pp gain on a held-out test set is real signal that should not be discarded ahead of the milestone.',trap:'metric_misuse',why:'Noise is not improvement. With n=500, a 0.3pp difference is well within sampling noise and provides no evidence the new model is better.'},
+      {text:'Report the 0.3pp lift as the headline number for the milestone review; that frames the documented improvement clearly without burdening leadership with statistical caveats.',trap:'governance_skipped',why:'Omitting uncertainty is a communication failure that misleads decision-makers. They cannot weigh evidence they were not shown.'},
+      {text:'Re-run the evaluation on the same test set with a different random seed until the lift number is bigger and more compelling for the documentation.',trap:'metric_misuse',why:'That is test-set fishing and invalidates the measurement. Repeating evaluations until the answer you want appears is the canonical p-hacking failure.'}
     ]},
   {id:'E08',domain:'evaluation',difficulty:2,
     narr:'Operators care which alerts to investigate first. Your model predicts a score; you evaluated it with accuracy.',
     q:'What metric actually matters?',
     choices:[
       {text:'A ranking metric (precision@k, recall@k, NDCG) aligned with the operator&rsquo;s triage capacity, because the decision is "top-k investigations," not "classify every case."',correct:true,why:'Classification metrics misrepresent ranking/triage problems. CPMAI Evaluation requires matching the metric to the actual decision workflow.'},
-      {text:'Accuracy is fine; it generalizes.',trap:'metric_misuse',why:'Accuracy says nothing about ranking quality.'},
-      {text:'AUROC since scores are continuous.',trap:'metric_misuse',why:'AUROC considers all thresholds; operators only ever look at the top-k, making AUROC loosely aligned at best.'},
-      {text:'F1 at threshold 0.5.',trap:'metric_misuse',why:'F1 at a fixed threshold is not a ranking metric.'}
+      {text:'Accuracy is fine and generalizes well; the operators see a fired/not-fired flag in the dashboard, so accuracy maps directly to their day-to-day investigation experience.',trap:'metric_misuse',why:'Accuracy says nothing about ranking quality. The operator decision is "investigate the top k," not "classify everything," and accuracy ignores ordering.'},
+      {text:'AUROC since the model scores are continuous and AUROC is documented as the appropriate metric for ranking-style evaluation across the full threshold space.',trap:'metric_misuse',why:'AUROC considers all thresholds; operators only ever look at the top-k, making AUROC loosely aligned at best with the actual triage workflow.'},
+      {text:'F1 at threshold 0.5 across the alert stream; F1 balances precision and recall in a single number and validates as the documented standard metric for the operator-facing classifier.',trap:'metric_misuse',why:'F1 at a fixed threshold is not a ranking metric. Operators do not pick a global threshold; they pick the top k items and walk down the list.'}
     ]},
   {id:'E09',domain:'evaluation',difficulty:2,
     narr:'Training loss keeps dropping; validation loss rose in the last 3 epochs.',
     q:'What does that signal?',
     choices:[
       {text:'Overfitting: stop training (early stopping), increase regularization, or revisit data augmentation and model complexity.',correct:true,why:'Divergence between training and validation loss is the textbook overfitting signal. CPMAI Evaluation recognizes this and uses held-out loss to drive training decisions.'},
-      {text:'Train longer; the validation loss will catch up.',trap:'conceptual',why:'The opposite: it will likely diverge further.'},
-      {text:'Lower the learning rate without changing anything else.',trap:'conceptual',why:'LR tweaks without addressing overfitting root cause are a guess.'},
-      {text:'Remove the validation set since it disagrees.',trap:'governance_skipped',why:'Removing the evaluation you do not like is textbook metric manipulation.'}
+      {text:'Train longer through the divergence; the validation loss will likely catch up as the model continues to learn the underlying signal past the current noise floor.',trap:'conceptual',why:'The opposite: it will likely diverge further. The training/validation gap widening is the documented signature of overfitting, not a transient.'},
+      {text:'Lower the learning rate without changing anything else; smaller updates will let the model settle into a more stable validation regime as training continues toward convergence.',trap:'conceptual',why:'LR tweaks without addressing the overfitting root cause are a guess. Smaller updates may slow overfitting but do not fix it.'},
+      {text:'Remove the validation set from the training loop since it now disagrees with training and is no longer a reliable signal; rely on training loss as the documented progress metric.',trap:'governance_skipped',why:'Removing the evaluation you do not like is textbook metric manipulation. The validation signal is doing exactly what it is supposed to do.'}
     ]},
   {id:'E10',domain:'evaluation',difficulty:3,
     narr:'Your ML metric (PR-AUC) improved 8%. Your downstream business metric (mission uptime) did not change.',
     q:'What do you conclude?',
     choices:[
       {text:'ML metric gain did not transfer to business value. Investigate the gap: threshold misalignment, deployment friction, user adoption, or decision-rule dependency. Ship decisions must track business value, not ML surrogates.',correct:true,why:'CPMAI Evaluation distinguishes ML metrics from business outcomes. A model that wins ML metrics but not business metrics is not ready; this is the canonical "last-mile" problem.'},
-      {text:'Ship the model; ML metric improved.',trap:'metric_misuse',why:'Shipping on surrogate gains without business lift is the failure mode CPMAI evaluation is designed to prevent.'},
-      {text:'Replace the business metric; it is noisy.',trap:'governance_skipped',why:'Swapping out the truth because it disagrees with your model is metric laundering.'},
-      {text:'Run the model longer in parallel.',trap:'conceptual',why:'Time does not fix a metric-alignment gap.'}
+      {text:'Ship the model; the ML metric improved by a documented 8% and that is the standard signal the team uses to decide on production rollout for the milestone.',trap:'metric_misuse',why:'Shipping on surrogate gains without business lift is the failure mode CPMAI evaluation is designed to prevent. ML metrics are means, not ends.'},
+      {text:'Replace the business metric with a less noisy alternative since mission uptime is sensitive to many factors outside the model\u2019s control and obscures the documented model lift.',trap:'governance_skipped',why:'Swapping out the truth because it disagrees with your model is metric laundering. The business metric is the goal; you do not get to pick a friendlier one.'},
+      {text:'Run the new model longer in parallel with the current production system; given more time and broader exposure, the business metric will catch up to the documented ML improvement.',trap:'conceptual',why:'Time does not fix a metric-alignment gap. The threshold/decision-rule disconnect that broke the chain is structural, not patience-limited.'}
     ]},
 
   // ========= OPERATIONALIZATION (10) =========
