@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Reference materials (kept locally, not committed — these are copyrighted study PDFs)
+*.pdf
+PMI_CPMAI_StudyGuide.docx
+
+# Local progress exports
+cpmai_progress_*.json

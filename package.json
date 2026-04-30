@@ -1,0 +1,14 @@
+{
+  "name": "cpmai-game",
+  "version": "0.6.0",
+  "description": "PMI-CPMAI study game — interactive scenario-based exam prep.",
+  "private": true,
+  "scripts": {
+    "test": "node test.js",
+    "test:no-ui": "node test.js --no-ui",
+    "test:ui": "node test_ui.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.46.0"
+  }
+}
