@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.9</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.10</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -605,90 +605,90 @@ const SCENARIOS = [
     q:'What do you recommend?',
     choices:[
       {text:'Start with a strong simple baseline (logistic regression or gradient boosting on engineered features) before adding complexity. Only adopt the transformer if it demonstrably beats the baseline on meaningful metrics.',correct:true,why:'CPMAI Modeling expects a baseline-first approach. Baselines calibrate expectations, bound upside, and often match or beat deep models on tabular data.'},
-      {text:'Skip the baseline and optimize the transformer directly.',trap:'wrong_phase',why:'Skipping the baseline means you cannot defend the complexity cost; the exam flags this as a modeling anti-pattern.'},
-      {text:'Baselines are only needed for regression problems.',trap:'conceptual',why:'Baselines apply universally: classification, regression, ranking, anomaly detection.'},
-      {text:'Use whichever model the cloud vendor markets most heavily.',trap:'conceptual',why:'Vendor-driven model choice is not model selection.'}
+      {text:'Skip the baseline pass and optimize the transformer directly; transformers regularly outperform classical models on tabular benchmarks once tuned, so the baseline comparison is wasted iteration time.',trap:'wrong_phase',why:'Skipping the baseline means you cannot defend the complexity cost; the exam flags this as a modeling anti-pattern, regardless of how strong transformers look on cherry-picked benchmarks.'},
+      {text:'Baselines are only needed for regression problems where linear models compete; for classification with the volume here, the transformer\u2019s classification head learns the right representation directly.',trap:'conceptual',why:'Baselines apply universally: classification, regression, ranking, anomaly detection. The "regression-only" framing is a documented misconception that the exam tests directly.'},
+      {text:'Use whichever model the cloud vendor markets most heavily for credit-risk problems; the vendor has documented case studies showing strong performance on similar tabular cargo-loan datasets.',trap:'conceptual',why:'Vendor-driven model choice is not model selection. Documented case studies are not the same as a validated baseline comparison on your own problem.'}
     ]},
   {id:'M02',domain:'modeling',difficulty:2,
     narr:'Physicians will use your model to decide whether to request a specialist consult. They ask how any given patient got flagged.',
     q:'What is the modeling-phase constraint?',
     choices:[
       {text:'The model must support case-level explanation compatible with clinical workflow. Prefer interpretable models (logistic, GAM, trees) or couple a complex model with validated post-hoc explanations like SHAP.',correct:true,why:'Interpretability requirements from the business phase constrain model selection in the modeling phase. Accuracy alone is insufficient when users cannot trust or contest outputs.'},
-      {text:'Use the highest-AUROC model regardless of interpretability.',trap:'metric_misuse',why:'AUROC in isolation ignores the workflow requirement. A clinician cannot defer to an opaque flag.'},
-      {text:'Explain it verbally during training.',trap:'conceptual',why:'Training-time rationale does not explain a specific inference.'},
-      {text:'Interpretability is a deployment concern, not a modeling concern.',trap:'wrong_phase',why:'Interpretability needs shape model architecture choice; deferring until deployment forces expensive rework.'}
+      {text:'Use the highest-AUROC model regardless of interpretability; clinicians will defer to a higher-accuracy flag once they see the validated results in production, even if the underlying model is opaque to them.',trap:'metric_misuse',why:'AUROC in isolation ignores the workflow requirement. A clinician cannot defer to an opaque flag, especially when they are accountable for the downstream specialist consult.'},
+      {text:'Explain the model verbally to the physician team during the training rollout sessions; that gives them enough context to interpret individual flags as they come up during routine clinical practice.',trap:'conceptual',why:'Training-time rationale does not explain a specific inference. Each new patient case requires its own justification, not a remembered slide deck.'},
+      {text:'Interpretability is a deployment concern rather than a modeling concern, so we can document the explanation strategy in the operationalization phase without constraining model architecture selection now.',trap:'wrong_phase',why:'Interpretability needs shape model architecture choice; deferring until deployment forces expensive rework when the chosen architecture turns out to be inherently opaque.'}
     ]},
   {id:'M03',domain:'modeling',difficulty:2,
     narr:'Your team trained 6 variants. Val accuracies: 0.83, 0.84, 0.84, 0.85, 0.84, 0.83. Someone suggests ensembling all six.',
     q:'What is your concern?',
     choices:[
       {text:'Ensembling six near-identical models rarely adds value and increases serving cost, latency, and explainability burden. Diversify architectures or features first, and justify the ensemble against a cost/benefit bar.',correct:true,why:'Ensembles pay off when base models make diverse errors. Six similar models usually share failure modes; the ensemble inherits them.'},
-      {text:'Ensemble them; ensembles always help.',trap:'conceptual',why:'Ensembles are not universally beneficial; they trade cost for variance reduction that may not materialize.'},
-      {text:'Pick the single highest-accuracy model without considering variance.',trap:'metric_misuse',why:'Small differences may not be statistically significant; picking by point estimate alone is brittle.'},
-      {text:'Retrain once with a larger model.',trap:'conceptual',why:'Scale-up is a separate decision from ensembling and should be justified on its own merit.'}
+      {text:'Ensemble all six variants; ensembles consistently outperform single models in published Kaggle competitions and large-scale benchmarks, so the documented latency cost is worth the accuracy lift.',trap:'conceptual',why:'Ensembles are not universally beneficial; they trade cost for variance reduction that may not materialize when the base models share failure modes (as six near-identical models almost always do).'},
+      {text:'Pick the single highest-accuracy model (the 0.85 variant) without considering variance; the documented winner is the obvious choice and small accuracy differences across runs are within typical measurement noise.',trap:'metric_misuse',why:'Small differences may not be statistically significant; picking by point estimate alone is brittle, and the "obvious winner" framing hides that the differences are inside the noise band.'},
+      {text:'Retrain once with a larger model architecture; doubling the parameter count typically beats a six-model ensemble of small models on the same data and is simpler to serve in production.',trap:'conceptual',why:'Scale-up is a separate decision from ensembling and should be justified on its own merit, with its own ablation. Conflating the two decisions hides the actual cost-benefit analysis.'}
     ]},
   {id:'M04',domain:'modeling',difficulty:2,
     narr:'Your target domain has 6,000 labeled images. A colleague proposes training a ResNet-50 from scratch.',
     q:'What is the better path?',
     choices:[
       {text:'Use transfer learning: take a ResNet-50 pretrained on a large image corpus, then fine-tune on your 6,000 images. Much better sample efficiency.',correct:true,why:'Transfer learning from pretrained backbones is the default for vision tasks at small/medium data scale and is a standard CPMAI modeling pattern.'},
-      {text:'Train from scratch; pretraining biases the features.',trap:'conceptual',why:'Pretraining bias is rarely the dominant concern at small data scale; underfitting and overfitting are.'},
-      {text:'Skip vision models and use only metadata.',trap:'conceptual',why:'Discarding the image signal without testing it is premature.'},
-      {text:'Collect 6 million images before training anything.',trap:'data_feasibility',why:'The 6M threshold is arbitrary. Transfer learning removes this false prerequisite.'}
+      {text:'Train the ResNet-50 from scratch on the 6,000 images; pretraining on a different image corpus biases the learned features toward the source domain in ways that hurt the target classification task.',trap:'conceptual',why:'Pretraining bias is rarely the dominant concern at small data scale; underfitting and overfitting are. The bias-from-pretraining argument is a documented misconception that the exam tests.'},
+      {text:'Skip vision models entirely and train only on the available image metadata (capture time, camera, exposure parameters); the metadata alone may be predictive enough to validate the approach without spending GPU time.',trap:'conceptual',why:'Discarding the image signal without testing it is premature. The metadata-only baseline is fine as a baseline, but skipping vision is not the modeling answer.'},
+      {text:'Collect 6 million labeled images first to build the deep model from scratch on a properly sized dataset; transfer learning from arbitrary corpora introduces uncontrolled distribution bias into the model.',trap:'data_feasibility',why:'The 6M threshold is arbitrary. Transfer learning removes this false prerequisite; "uncontrolled bias" is overstated relative to the alternative of having no model at all for months.'}
     ]},
   {id:'M05',domain:'modeling',difficulty:3,
     narr:'Hyperparameter search plan on your team: tune learning rate, batch size, dropout, regularization strength, plus the train/val/test split ratio.',
     q:'What part of that plan is wrong?',
     choices:[
       {text:'The train/val/test split ratio is not a hyperparameter to tune against validation score; tuning it inflates validation performance and creates leakage.',correct:true,why:'Anything that changes which data the model sees at evaluation must be fixed before tuning. Treating splits as tunable is a subtle leakage pattern CPMAI flags as a modeling-phase error.'},
-      {text:'Nothing; all five are hyperparameters.',trap:'conceptual',why:'Splits determine your evaluation, not your model. They are protocol, not parameters.'},
-      {text:'Dropout should be fixed before training.',trap:'conceptual',why:'Dropout is legitimately tunable.'},
-      {text:'Batch size should not be tuned.',trap:'conceptual',why:'Batch size is legitimately tunable within compute constraints.'}
+      {text:'Nothing in the plan is wrong; all five (learning rate, batch size, dropout, regularization strength, split ratio) are tunable training parameters and the validation score will reliably pick the best combination.',trap:'conceptual',why:'Splits determine your evaluation, not your model. They are protocol, not parameters. Treating them as tunable is a subtle leakage pattern that inflates validation scores.'},
+      {text:'Dropout should be fixed before training rather than tuned, since changing dropout mid-search creates an inconsistent regularization regime that makes the documented hyperparameter comparisons invalid.',trap:'conceptual',why:'Dropout is legitimately tunable. The "inconsistent regime" objection mistakes search variance for invalidity; that is exactly what hyperparameter search is supposed to explore.'},
+      {text:'Batch size should not be tuned because batch size affects gradient noise rather than model capacity, and changing it during search confounds the learning-rate sweep that the team is also running.',trap:'conceptual',why:'Batch size is legitimately tunable within compute constraints. The interaction with learning rate is real but is what joint-search is for, not a reason to fix it.'}
     ]},
   {id:'M06',domain:'modeling',difficulty:1,
     narr:'A team member cannot reproduce last week&rsquo;s model results. They used the same code and data.',
     q:'What is the modeling-phase gap?',
     choices:[
       {text:'Reproducibility discipline is missing: random seeds, library versions, hardware determinism, and data-snapshot hash were not pinned or recorded.',correct:true,why:'CPMAI Modeling expects versioned, reproducible experiments. Non-reproducibility blocks evaluation, governance, and operationalization.'},
-      {text:'Reproducibility does not matter; pick the best run.',trap:'governance_skipped',why:'Without reproducibility you cannot audit, debug, or defend model behavior.'},
-      {text:'Retrain with a fixed seed; problem solved.',trap:'conceptual',why:'A seed alone does not cover library/hardware/data versions.'},
-      {text:'Use a cloud notebook instead.',trap:'conceptual',why:'The environment matters, not the editor.'}
+      {text:'Reproducibility does not really matter at this stage of the project; pick the best run from last week and document its result as the model performance number for the milestone review.',trap:'governance_skipped',why:'Without reproducibility you cannot audit, debug, or defend model behavior. "Document the best run" is governance theater if the run cannot be reproduced.'},
+      {text:'Retrain with a fixed random seed and the problem is solved; deterministic seeding is standard practice and validates that the team can reproduce the results across machines and runs.',trap:'conceptual',why:'A seed alone does not cover library versions, hardware determinism, or data-snapshot identity. Reproducibility means all four are pinned, not just the seed.'},
+      {text:'Use a cloud notebook environment for all training runs; the cloud platform handles environment versioning automatically and the team avoids the local-machine determinism issues entirely.',trap:'conceptual',why:'The environment matters, not the editor. Cloud notebooks pin the kernel, not the hardware-level nondeterminism that floats across runs even on the same image.'}
     ]},
   {id:'M07',domain:'modeling',difficulty:2,
     narr:'You have no labels for the engine-vibration data. Your lead wants to train a supervised classifier anyway.',
     q:'What do you push back on?',
     choices:[
       {text:'Without labels, supervised modeling is infeasible; reframe as unsupervised (e.g., density estimation, isolation forest) or invest in a labeling protocol. Declaring it supervised does not make labels appear.',correct:true,why:'CPMAI Modeling requires labels to match the problem framing. Forcing supervised on unlabeled data is a classic category error.'},
-      {text:'Cluster the data and call the clusters "labels."',trap:'conceptual',why:'Cluster assignments are not ground truth; downstream evaluation is invalid.'},
-      {text:'Use random labels and let the model sort it out.',trap:'conceptual',why:'Training on random labels produces a random model.'},
-      {text:'Skip labels; any model will work.',trap:'conceptual',why:'Model family depends on what labels you have.'}
+      {text:'Cluster the engine-vibration data with k-means and use the cluster assignments as labels for the supervised classifier; the lead\u2019s framing then validates without any further labeling effort being required.',trap:'conceptual',why:'Cluster assignments are not ground truth; downstream evaluation is invalid because the "labels" are derived from the same data the model trains on.'},
+      {text:'Use random labels and let the model sort the structure out from the unsupervised feature representations; deep models are documented as robust to label noise during training and tend to recover the underlying signal.',trap:'conceptual',why:'Training on random labels produces a random model. Robustness to noise is real but bounded; pure random labels carry no signal at all.'},
+      {text:'Skip labels entirely and train any standard classifier; modern architectures handle the label-discovery problem implicitly through their loss functions and self-supervised pretraining.',trap:'conceptual',why:'Model family depends on what labels you have. Self-supervised pretraining produces useful features; it does not produce a supervised classifier without explicit labels.'}
     ]},
   {id:'M08',domain:'modeling',difficulty:2,
     narr:'A new GPT-style model needs 200 GB of GPU memory per inference. Your deployment target is a 24 GB edge device.',
     q:'How do you handle the mismatch?',
     choices:[
       {text:'Match model complexity to deployment constraints from the start: choose a smaller architecture, distill, quantize, or prune, and validate accuracy after each compression step.',correct:true,why:'Operational constraints belong in Modeling-phase decisions, not discovered at deployment. Distillation, quantization, and pruning are standard techniques.'},
-      {text:'Deploy a cloud fallback so the edge device calls remote inference.',trap:'conceptual',why:'This may be valid but ignores the latency/availability constraint implied by an edge target. Do not default-solve architecture problems with network dependency.'},
-      {text:'Upgrade the edge hardware.',trap:'conceptual',why:'Hardware change is often infeasible and should not be the first option.'},
-      {text:'Train the 200 GB model and figure out deployment later.',trap:'wrong_phase',why:'Deferring operational constraints is the phase-jump trap CPMAI explicitly warns against.'}
+      {text:'Deploy a cloud fallback so the edge device calls remote inference for any prediction; that lets the team keep the 200 GB model architecture intact and meet the deployment target with minimal modeling-side changes.',trap:'conceptual',why:'This may be valid but ignores the latency and availability constraints implied by an edge target. Do not default-solve architecture problems with network dependency.'},
+      {text:'Upgrade the edge hardware to support 200 GB of GPU memory; the new generation of edge accelerators makes this feasible and removes the need for any model compression or distillation work.',trap:'conceptual',why:'Hardware change is often infeasible and should not be the first option. The constraint exists for a reason (cost, power, form factor) that is not dissolved by pointing at next-gen specs.'},
+      {text:'Train the full 200 GB model first and figure out deployment compression later; the modeling team will then have stronger documented numbers to defend the architecture before optimization tradeoffs are forced.',trap:'wrong_phase',why:'Deferring operational constraints is the phase-jump trap CPMAI explicitly warns against. Stronger numbers do not negotiate with 24 GB of physical memory.'}
     ]},
   {id:'M09',domain:'modeling',difficulty:3,
     narr:'Your team reports "we tuned hyperparameters on the test set to get the best number to present."',
     q:'What is the CPMAI issue?',
     choices:[
       {text:'Tuning on the test set destroys its role as an unbiased estimate of generalization. Use a separate validation set for tuning; the test set is evaluated once, at the end.',correct:true,why:'A test set tuned against is just another validation set, and the reported number is biased upward. This is a fundamental modeling-phase integrity rule.'},
-      {text:'Fine, as long as cross-validation is used.',trap:'conceptual',why:'Cross-validation does not excuse test-set contamination.'},
-      {text:'Report the tuned number with a caveat.',trap:'governance_skipped',why:'Documented compromises do not fix the measurement; they just disclose it is broken.'},
-      {text:'Expand the test set.',trap:'conceptual',why:'Size does not fix contamination.'}
+      {text:'Fine, as long as cross-validation is used during the tuning process; CV provides a robust estimate of test-set performance and corrects for any optimization that happens against the held-out fold.',trap:'conceptual',why:'Cross-validation does not excuse test-set contamination. CV addresses variance estimation, not the integrity of a final-test estimate.'},
+      {text:'Report the tuned number with a caveat in the documentation that test-set tuning happened; the reader can adjust their expectations accordingly and the result still validates against last quarter\u2019s baseline.',trap:'governance_skipped',why:'Documented compromises do not fix the measurement; they just disclose that it is broken. Audit trail without correction is governance theater.'},
+      {text:'Expand the test set with additional examples drawn from the same distribution; a larger test set absorbs the tuning bias and the reported number becomes a reliable estimate of generalization performance.',trap:'conceptual',why:'Size does not fix contamination. The bias is in the selection mechanism, not the variance, and adding examples does not change the optimization-against-the-test-set pattern.'}
     ]},
   {id:'M10',domain:'modeling',difficulty:2,
     narr:'A new teammate asks whether to optimize the model for accuracy, F1, or the business&rsquo;s cost-weighted objective.',
     q:'What is your answer?',
     choices:[
       {text:'Train to optimize a loss that aligns with the business objective (e.g., weighted loss reflecting error costs), and report it as the headline metric; use F1/accuracy only as supporting diagnostics.',correct:true,why:'CPMAI Modeling keeps the training objective aligned with business value. Optimizing F1 when false-negative cost dominates is metric misuse at the modeling stage.'},
-      {text:'Optimize accuracy; it is universally understood.',trap:'metric_misuse',why:'Universality is not fitness for purpose.'},
-      {text:'Optimize F1 because it balances precision and recall.',trap:'metric_misuse',why:'F1 gives equal weight to precision and recall, which rarely matches business reality.'},
-      {text:'Let the algorithm pick the loss.',trap:'conceptual',why:'Loss selection is a modeler decision aligned with business goals.'}
+      {text:'Optimize accuracy because it is universally understood by stakeholders; reporting accuracy as the headline metric simplifies the conversation with leadership during the documented milestone review.',trap:'metric_misuse',why:'Universality is not fitness for purpose. Stakeholder familiarity with a metric does not justify using it when business cost asymmetry is on the table.'},
+      {text:'Optimize F1 because it balances precision and recall in a single number; F1 is the documented standard choice for imbalanced-classification problems and avoids the cost-weighting argument with the business team.',trap:'metric_misuse',why:'F1 gives equal weight to precision and recall, which rarely matches business reality. "Avoiding the cost-weighting argument" is exactly the conversation that Modeling has to have with Business.'},
+      {text:'Let the training algorithm pick the loss function based on the data characteristics; modern AutoML frameworks select the appropriate loss automatically and validate it against held-out splits during their search.',trap:'conceptual',why:'Loss selection is a modeler decision aligned with business goals, not a data-only decision. AutoML can pick a defensible loss; it cannot pick the right loss for an unstated business objective.'}
     ]},
 
   // ========= EVALUATION (10) =========
