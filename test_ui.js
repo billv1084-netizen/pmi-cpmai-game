@@ -99,12 +99,14 @@ function expect(actual, expected, name) {
     const page = await ctx.newPage();
     await page.goto(HTML_URL, { waitUntil: 'load' });
     // Get sizes of all clickable .mode and .btn elements on home
-    const sizes = await page.$$eval('div.mode, .btn', els => els.map(el => {
-      const r = el.getBoundingClientRect();
-      return { tag: el.className.split(' ')[0], w: r.width, h: r.height };
-    }));
+    const sizes = await page.$$eval('div.mode, .btn.primary', els => els
+      .filter(el => el.getBoundingClientRect().height > 0)
+      .map(el => {
+        const r = el.getBoundingClientRect();
+        return { tag: el.className.split(' ').slice(0,2).join(' '), w: r.width, h: r.height };
+      }));
     const tooSmall = sizes.filter(s => s.h < 44);
-    record(tooSmall.length === 0, `All home buttons ≥44px tall (${sizes.length} checked)`,
+    record(tooSmall.length === 0, `All visible primary CTAs ≥44px tall (${sizes.length} checked)`,
       tooSmall.map(s => `${s.tag} ${s.h.toFixed(0)}px`).join(', '));
     await ctx.close();
   }

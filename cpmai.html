@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.8</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.9</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -513,90 +513,90 @@ const SCENARIOS = [
     q:'What is the immediate data-phase concern?',
     choices:[
       {text:'Extreme class imbalance (0.0056% positive). Plan for resampling, cost-sensitive learning, or anomaly-detection framing, and pick evaluation metrics that survive imbalance (precision, recall, PR-AUC).',correct:true,why:'With rare events, a classifier will "learn" to predict the majority class. Imbalance must be addressed in data prep and evaluation, not ignored.'},
-      {text:'Train with default settings; accuracy will reveal the issue.',trap:'metric_misuse',why:'Accuracy will read ~99.99% by always predicting "normal." That masks the failure; the exam loves this trap.'},
-      {text:'Throw out the anomaly class and make it unsupervised.',trap:'conceptual',why:'Discarding labels you have is wasteful; supervised anomaly detection benefits from labeled examples even when rare.'},
-      {text:'Collect more data and defer the imbalance decision.',trap:'data_feasibility',why:'More data does not fix imbalance unless the positive rate changes. Punting is not a plan.'}
+      {text:'Train with default settings on the imbalanced dataset; the resulting accuracy will surface any failure mode in the lead data scientist\u2019s first review pass.',trap:'metric_misuse',why:'Accuracy will read ~99.99% by always predicting "normal." That masks the failure regardless of who reviews it; the exam targets this exact trap.'},
+      {text:'Throw out the labeled anomaly class entirely and reframe the problem as unsupervised, since rare-event labels add little predictive signal anyway.',trap:'conceptual',why:'Discarding labels you already have is wasteful; supervised anomaly detection benefits from labeled examples even when they are rare, and the unsupervised reframing throws away validated ground truth.'},
+      {text:'Collect more telemetry across a longer window and defer the imbalance handling decision until the dataset is large enough that resampling is unnecessary.',trap:'data_feasibility',why:'More data does not fix imbalance unless the positive rate changes. Punting on imbalance is not a plan, and the resampling/cost-sensitive decisions still have to be made.'}
     ]},
   {id:'D02',domain:'data',difficulty:2,
     narr:'Medical staff will label 10,000 images of crew dermatological conditions. The project lead says "one doctor per image is enough."',
     q:'What do you push back on?',
     choices:[
       {text:'Measure inter-rater reliability with multiple labelers on a sample, resolve disagreements with an adjudication protocol, and track label noise as a known quantity.',correct:true,why:'Ground truth is never free. Single-labeler data has unknown noise; inter-rater reliability (e.g., Cohen&rsquo;s kappa) is a standard CPMAI data-quality check.'},
-      {text:'Accept single labels; doctors rarely disagree.',trap:'data_feasibility',why:'Medical labels disagree often, especially on edge cases. Assuming agreement is naive and invalidates downstream evaluation.'},
-      {text:'Train a model first to see which images confuse it, then re-label those.',trap:'wrong_phase',why:'That is modeling driving data-prep priorities, which introduces leakage and circularity.'},
-      {text:'Skip labeling and use self-supervised pretraining only.',trap:'conceptual',why:'Self-supervised pretraining does not replace task labels for evaluation or fine-tuning.'}
+      {text:'Accept single labels per image; clinical experience says board-certified doctors rarely disagree on cases that fall within their specialty, so the resulting label noise will be negligible in practice.',trap:'data_feasibility',why:'Medical labels disagree often, especially on edge cases and atypical presentations. Assuming agreement is naive and invalidates downstream evaluation, regardless of board certification.'},
+      {text:'Train a baseline model first to identify which images the model finds confusing, and then ask the labeling team to re-label only those edge cases to maximize labeling effort efficiency.',trap:'wrong_phase',why:'That is modeling driving data-prep priorities, which introduces leakage and circularity. The labels themselves get conditioned on the model\u2019s current weaknesses, biasing future evaluation.'},
+      {text:'Skip the labeling pass and rely on self-supervised pretraining of the image encoder so the model learns dermatological features without needing explicit human labels at all.',trap:'conceptual',why:'Self-supervised pretraining produces useful features but does not replace task labels for evaluation or supervised fine-tuning. You still need labeled data to validate the diagnosis-relevant predictions.'}
     ]},
   {id:'D03',domain:'data',difficulty:2,
     narr:'Your team proposes a random train/validation/test split on 3 years of telemetry to train a failure-prediction model.',
     q:'What is the data integrity risk?',
     choices:[
       {text:'Temporal leakage: random splits put future data in training. Use a time-based split with a held-out future window, and mirror the train/serve time gap.',correct:true,why:'For time-series or any data with temporal dependence, random splits leak future information into training and produce optimistically biased metrics. Time-based splits are mandatory.'},
-      {text:'There is no risk; scikit-learn defaults handle this.',trap:'data_feasibility',why:'Library defaults assume i.i.d. data. Telemetry is not i.i.d. Trusting defaults is the trap.'},
-      {text:'Over-sample the test set to reduce variance.',trap:'metric_misuse',why:'Test-set manipulation invalidates evaluation.'},
-      {text:'Stratify by failure label; that fixes leakage.',trap:'conceptual',why:'Stratification addresses class balance, not temporal leakage.'}
+      {text:'There is no real risk here; scikit-learn\u2019s train_test_split with shuffle=True correctly handles the split for tabular telemetry data, including time-stamped failure-prediction records.',trap:'data_feasibility',why:'Library defaults assume i.i.d. data. Telemetry is not i.i.d. — failures cluster in time and the random split mixes future signal into training. Trusting defaults is the documented trap.'},
+      {text:'Over-sample the test set so the variance estimates are tighter and the validation metrics are more reliable for the production go/no-go review.',trap:'metric_misuse',why:'Test-set manipulation invalidates evaluation. A bigger test set computed from the same leaked distribution still produces optimistic metrics, just with smaller error bars.'},
+      {text:'Stratify by failure label across train, val, and test sets so that the rare-failure proportions stay balanced and the random split cannot leak any rare-event signal.',trap:'conceptual',why:'Stratification addresses class balance, not temporal leakage. The test set still contains future timestamps relative to training; balanced classes do not fix that.'}
     ]},
   {id:'D04',domain:'data',difficulty:2,
     narr:'The crew biometric dataset was collected in 2019&ndash;2022 from Earth-based analog missions. You are deploying in 2026 on the lunar station with a different crew composition and equipment.',
     q:'What Data Understanding concern is primary?',
     choices:[
       {text:'Distribution shift between training and deployment populations. Validate representativeness of crew demographics, equipment sensors, and environment; plan for distribution-shift monitoring in production.',correct:true,why:'CPMAI Data Understanding requires evaluating whether the training distribution matches deployment. Shifts in population, sensors, or environment silently degrade models.'},
-      {text:'Dataset size; we need more records.',trap:'data_feasibility',why:'Size does not fix representativeness. A bigger unrepresentative dataset is still unrepresentative.'},
-      {text:'Staleness does not matter because biometrics do not change.',trap:'conceptual',why:'Sensors, measurement protocols, and crew populations all change. Data does age.'},
-      {text:'Retrain with synthetic data to match the lunar distribution.',trap:'conceptual',why:'Synthetic augmentation can help but does not substitute for validating real representativeness first.'}
+      {text:'Dataset size is the dominant concern; we need more biometric records covering more crew before any model can be expected to work in the new lunar deployment context.',trap:'data_feasibility',why:'Size does not fix representativeness. A bigger Earth-analog dataset is still an Earth-analog dataset and does not validate behavior on the lunar crew.'},
+      {text:'Staleness is not a concern here because crew biometric distributions are physiologically stable; the underlying signal does not change between Earth-analog and lunar-station deployment contexts.',trap:'conceptual',why:'Sensors, measurement protocols, equipment models, and crew demographics all change. Data does age, even if some underlying physiology does not.'},
+      {text:'Retrain with vendor-supplied synthetic data calibrated to match the projected lunar distribution so the gap is closed without waiting for real lunar-station telemetry.',trap:'conceptual',why:'Synthetic augmentation can help but does not substitute for validating real representativeness first. A vendor\u2019s projection of the lunar distribution is itself unvalidated until real lunar data arrives.'}
     ]},
   {id:'D05',domain:'data',difficulty:2,
     narr:'A vendor offers a 10M-row synthetic life-support dataset to supplement your 80K real records.',
     q:'How should Data Understanding evaluate this?',
     choices:[
       {text:'Validate that the synthetic data preserves the joint distribution of key features and labels against real data, and never let synthetic-only examples dominate evaluation sets.',correct:true,why:'Synthetic data is a legitimate augmentation but can introduce spurious correlations or collapse modes. Distribution checks and real-only test sets are required.'},
-      {text:'Mix it in 50/50 and train; more data is always better.',trap:'data_feasibility',why:'"More data" assumes quality. Untested synthetic can drown out real signal or introduce its own artifacts.'},
-      {text:'Use the synthetic data for test/eval because it is cleaner.',trap:'metric_misuse',why:'Evaluating on synthetic data measures agreement with the generator, not reality.'},
-      {text:'Refuse synthetic data outright.',trap:'conceptual',why:'Blanket refusal ignores cases where synthetic supplementation is well-validated and valuable.'}
+      {text:'Mix the synthetic and real data 50/50 and train on the combined set; more data is reliably better and the vendor has documented that the generator captures the relevant distribution.',trap:'data_feasibility',why:'"More data" assumes quality. Untested synthetic can drown out real signal or introduce its own artifacts. Vendor documentation is not a substitute for distribution validation by your own team.'},
+      {text:'Use the synthetic data for test and evaluation precisely because it is cleaner than the noisy 80K real records and provides a controlled benchmark for model comparison.',trap:'metric_misuse',why:'Evaluating on synthetic data measures agreement with the generator, not reality. "Cleaner" evaluations on synthetic test sets systematically overstate real-world performance.'},
+      {text:'Refuse the synthetic data outright; mixing synthetic and real records introduces uncontrolled distribution risk that even careful validation cannot fully eliminate.',trap:'conceptual',why:'Blanket refusal ignores cases where synthetic supplementation is well-validated and genuinely valuable. The right answer is conditional acceptance with explicit validation, not refusal.'}
     ]},
   {id:'D06',domain:'data',difficulty:1,
     narr:'You discover 12% missing values in the reactor-temperature column. A team member says "just use mean imputation."',
     q:'What is the CPMAI-appropriate response?',
     choices:[
       {text:'First understand why values are missing (MCAR/MAR/MNAR), then choose a handling strategy; missingness itself may be informative and should be represented as a feature.',correct:true,why:'Missingness mechanism drives the right strategy. "Missing because sensor was offline" is very different from random dropout. Defaulting to mean imputation destroys signal.'},
-      {text:'Default to mean imputation; it is standard.',trap:'data_feasibility',why:'Mean imputation is the wrong default when missingness is non-random, which is common in operational data.'},
-      {text:'Drop rows with any missing values.',trap:'data_feasibility',why:'Drops can introduce massive selection bias if missingness correlates with the target.'},
-      {text:'Let the model handle it with a built-in missing-value node.',trap:'conceptual',why:'Some models handle missingness natively, but that does not excuse you from understanding the mechanism first.'}
+      {text:'Default to mean imputation across the reactor-temperature column; mean imputation is the standard library default and will not introduce bias for normally distributed sensor data.',trap:'data_feasibility',why:'Mean imputation is the wrong default when missingness is non-random, which is common in operational sensor data. "Sensor was offline" missingness destroys signal under mean imputation.'},
+      {text:'Drop all rows that contain any missing values, since 88% of the data is still complete and that volume is sufficient for training the failure predictor reliably.',trap:'data_feasibility',why:'Drops can introduce massive selection bias if missingness correlates with the target. The remaining 88% may systematically exclude exactly the conditions you most need to predict.'},
+      {text:'Let the model handle missingness implicitly using a built-in missing-value branch; gradient-boosted trees and some neural-net layers support this natively without explicit imputation.',trap:'conceptual',why:'Some models handle missingness natively, but that does not excuse you from understanding the mechanism first. Native handling can hide MNAR patterns that should drive feature engineering.'}
     ]},
   {id:'D07',domain:'data',difficulty:3,
     narr:'In feature engineering for a failure predictor, an engineer builds a feature called "hours_until_next_inspection" by looking at the inspection log.',
     q:'What is the issue?',
     choices:[
       {text:'Target leakage: "hours until next inspection" is often scheduled reactively to observed problems, so it encodes future information the model cannot have at inference time.',correct:true,why:'Data Preparation leakage is one of the most common causes of "too good to be true" validation scores. Features must be computable at inference time with only past information.'},
-      {text:'No issue; it is a valid numerical feature.',trap:'data_feasibility',why:'Validity as a column does not equal validity as a feature. Leakage is invisible until production.'},
-      {text:'Issue is dimensionality; cap features below 200.',trap:'conceptual',why:'Feature count is unrelated to leakage.'},
-      {text:'Only a problem if inspection timing is random.',trap:'conceptual',why:'Reverse: leakage is worse when inspection timing is driven by the target, not when it is random.'}
+      {text:'No issue here; "hours until next inspection" is a valid numerical feature derived from the inspection log, and the model can learn its statistical relationship to failures cleanly during training.',trap:'data_feasibility',why:'Validity as a column does not equal validity as a feature. Leakage is invisible during training and only surfaces in production when inspection schedules are not yet known.'},
+      {text:'The real concern is feature dimensionality; cap the engineered feature set below 200 to keep the model interpretable and avoid the curse of dimensionality on the failure predictor.',trap:'conceptual',why:'Feature count is unrelated to leakage. A leaky feature in a 50-feature model is just as dangerous as a leaky feature in a 500-feature model.'},
+      {text:'This is only a real problem if inspection timing is random; with scheduled inspections the feature is deterministic and the model treats it as ordinary timing context.',trap:'conceptual',why:'Reverse of the truth: leakage is worse when inspection timing is driven by observed problems, not when it is random. The reactive scheduling is precisely what creates the leakage.'}
     ]},
   {id:'D08',domain:'data',difficulty:2,
     narr:'Security flags that a candidate feature is "crew medical record score." Legal counsel has not reviewed its inclusion.',
     q:'What should happen?',
     choices:[
       {text:'Halt use of the feature pending legal/ethical review of consent, purpose limitation, and governance; document the decision in the data provenance log regardless of outcome.',correct:true,why:'Data Preparation must respect governance. Sensitive features require explicit consent and purpose review; CPMAI expects this as a hard gate, not an optional step.'},
-      {text:'Use it; the data is already in our system.',trap:'governance_skipped',why:'Existing access does not equal approved use for a new purpose. Purpose limitation is a core governance principle.'},
-      {text:'Use an anonymized hash and proceed.',trap:'governance_skipped',why:'Hashing does not address consent or purpose limitation, and the feature can still leak sensitive information.'},
-      {text:'Feed it to the model; if it improves AUROC, keep it.',trap:'governance_skipped',why:'Performance does not justify governance shortcuts on sensitive data.'}
+      {text:'Use the medical record score; the data is already accessible in our system, so legal review for new collection is not required, only review of any new redistribution.',trap:'governance_skipped',why:'Existing access does not equal approved use for a new purpose. Purpose limitation is a core governance principle that applies even when no new collection is happening.'},
+      {text:'Use an anonymized hash of the medical record score so the model gets the predictive signal while the underlying records stay protected from direct exposure to the modeling team.',trap:'governance_skipped',why:'Hashing does not address consent or purpose limitation, and the feature can still leak sensitive information through correlations with downstream outputs.'},
+      {text:'Feed the medical record score to the model and keep it as a documented feature only if it materially improves AUROC; otherwise drop it from the final model before deployment.',trap:'governance_skipped',why:'Performance does not justify governance shortcuts on sensitive data. The conditional retention does not change the fact that the feature is being used without legal review.'}
     ]},
   {id:'D09',domain:'data',difficulty:1,
     narr:'You have 900 labeled examples for a rare fault classification. An intern insists "deep learning needs millions."',
     q:'What is the correct perspective?',
     choices:[
       {text:'Model choice should match data volume. With 900 labeled examples, start with simpler models (regularized logistic regression, gradient boosting) or transfer learning; modern pretrained encoders plus fine-tuning often work well with hundreds of examples.',correct:true,why:'The "needs millions" claim is a myth. Data-efficient approaches (classical ML, transfer learning, few-shot) are the right choice at low volume.'},
-      {text:'Agree; abandon the project until more data exists.',trap:'data_feasibility',why:'Abandoning ML because of "not enough for deep learning" is a false binary.'},
-      {text:'Train a transformer from scratch on the 900 labels; deeper architectures generalize better than the simple alternatives.',trap:'conceptual',why:'Transformers trained from scratch on hundreds of examples overfit catastrophically; "deeper is better" is the conceptual error CPMAI flags here.'},
-      {text:'Synthesize millions of examples via GAN.',trap:'data_feasibility',why:'GAN-synthesized training at this scale replicates what you have; it does not add real signal.'}
+      {text:'Agree with the intern and pause the project until at least 100,000 labeled examples are collected; deep learning has well-documented sample-size requirements that 900 examples cannot satisfy.',trap:'data_feasibility',why:'Abandoning ML because of "not enough for deep learning" is a false binary. Classical ML, transfer learning, and few-shot methods all work well at this data scale and should be tried first.'},
+      {text:'Train a transformer from scratch on the 900 labels; deeper architectures generalize better than simpler alternatives because attention layers learn richer representations of rare-fault patterns.',trap:'conceptual',why:'Transformers trained from scratch on hundreds of examples overfit catastrophically; "deeper is better" is the conceptual error CPMAI flags here. Pretrained encoders fine-tuned on 900 examples are the correct deep-learning option at this scale.'},
+      {text:'Synthesize millions of examples via a GAN trained on the 900 real labels, then train the deep model on the synthetic-augmented dataset to overcome the data shortage.',trap:'data_feasibility',why:'GAN-synthesized training at this scale replicates what you have; it does not add real signal. The GAN itself was trained on 900 examples and reproduces their distribution, not new information.'}
     ]},
   {id:'D10',domain:'data',difficulty:3,
     narr:'Your training pipeline computes normalization stats over the entire dataset before splitting into train/val/test.',
     q:'What is wrong?',
     choices:[
       {text:'Normalization parameters (mean, std, min, max) must be computed on training data only, then applied to validation and test. Computing them on the full set leaks test-set information into training.',correct:true,why:'Any statistic computed across splits is a leakage vector. Optimistic validation metrics followed by a production drop are the classic symptom.'},
-      {text:'Nothing; normalization is preprocessing, not a model.',trap:'data_feasibility',why:'Preprocessing stats fit to the test set are a model parameter in disguise. Leakage is leakage.'},
-      {text:'Only a problem if features are correlated.',trap:'conceptual',why:'Leakage is independent of feature correlation.'},
-      {text:'Fix by standardizing across clients instead.',trap:'conceptual',why:'Scope of standardization does not address the leakage-across-splits problem.'}
+      {text:'Nothing is wrong here; normalization is a preprocessing step rather than a learned model parameter, and library defaults compute the statistics across the full dataset for numerical stability.',trap:'data_feasibility',why:'Preprocessing stats fit to the test set are a model parameter in disguise. Leakage is leakage; "preprocessing" framing does not exempt them from the train/test discipline.'},
+      {text:'This is only a real problem if the features are highly correlated with the target; with independent features, the global normalization statistics add no measurable leakage signal beyond random noise.',trap:'conceptual',why:'Leakage is independent of feature correlation. Even uncorrelated features carry test-set distribution information through their global mean and standard deviation.'},
+      {text:'Fix it by standardizing across clients (or per data source) rather than per split; per-client normalization keeps each subgroup on the same scale without crossing splits.',trap:'conceptual',why:'Scope of standardization does not address the leakage-across-splits problem. Per-client stats can still be computed in a way that leaks future information unless they are explicitly fit on training-only data.'}
     ]},
 
   // ========= MODELING (10) =========
