@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.11</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.12</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -789,90 +789,90 @@ const SCENARIOS = [
     q:'What is your priority?',
     choices:[
       {text:'Instrument monitoring now: input drift, output distribution shift, per-segment performance against labels as they arrive, latency, and error rates. Add alert thresholds and an owner for each.',correct:true,why:'CPMAI Operationalization treats monitoring as a launch-blocking requirement, not a follow-up. If already live without it, closing the gap is top priority.'},
-      {text:'Trust the model until users complain.',trap:'governance_skipped',why:'Users notice harms after they happen; monitoring catches them before.'},
-      {text:'Retrain monthly regardless of signal.',trap:'conceptual',why:'Retraining without monitoring to justify it wastes resources and may not fix the actual issue.'},
-      {text:'Wait for the next release to add monitoring.',trap:'governance_skipped',why:'Every day without monitoring is risk accrual.'}
+      {text:'Trust the model output until end users complain through support tickets; the support stream is a documented signal channel that will surface real problems efficiently.',trap:'governance_skipped',why:'Users notice harms after they happen; monitoring catches them before. The support stream lags reality by days and misses silent degradation entirely.'},
+      {text:'Retrain the model monthly regardless of signal; a fixed retraining cadence keeps the model fresh and avoids the discipline cost of building monitoring in the short term.',trap:'conceptual',why:'Retraining without monitoring to justify it wastes resources and may not fix the actual issue. A drifted model retrained on more drifted data is not improvement.'},
+      {text:'Wait for the next release cycle to add monitoring as a documented planned feature; the team is mid-sprint on other priorities and adding monitoring now would disrupt the roadmap.',trap:'governance_skipped',why:'Every day without monitoring is risk accrual. A "next sprint" plan for already-live monitoring is a governance failure that compounds with each day.'}
     ]},
   {id:'O02',domain:'operationalization',difficulty:2,
     narr:'Monitoring shows stable output distribution but inputs have drifted significantly over 6 weeks.',
     q:'What does that tell you?',
     choices:[
       {text:'Input distribution shift has occurred without visible output change, so the model may be making stable predictions on drifted data. This is a strong candidate for silent degradation; investigate label availability, re-evaluate on fresh labels, and consider retraining.',correct:true,why:'Output stability is not a safety signal; it can hide silent failure. CPMAI Operationalization requires both input and output monitoring plus re-evaluation on fresh labels.'},
-      {text:'Nothing to do; outputs are stable.',trap:'conceptual',why:'This is exactly the silent-failure pattern the exam flags.'},
-      {text:'Disable input monitoring to remove noise.',trap:'governance_skipped',why:'Turning off monitoring that contradicts your assumption is a governance failure.'},
-      {text:'Retrain immediately without evaluation.',trap:'conceptual',why:'Retraining without fresh evaluation data may swap one unknown-quality model for another.'}
+      {text:'Nothing to do here; the documented output distribution is stable, which validates that the model is still producing the expected predictions for downstream consumers.',trap:'conceptual',why:'This is exactly the silent-failure pattern the exam flags. Stable outputs on drifted inputs is the canonical signature of a model that has stopped responding to changes.'},
+      {text:'Disable the input-drift monitoring channel to remove the noise from the on-call dashboards; outputs are the metric that matters and the input alerts are a documented distraction.',trap:'governance_skipped',why:'Turning off monitoring that contradicts your assumption is a governance failure. The input-drift signal is doing exactly what it should: warning you.'},
+      {text:'Retrain the model immediately on the latest input data without rerunning evaluation, since the input drift is the documented root cause and freshness will resolve it.',trap:'conceptual',why:'Retraining without fresh evaluation data may swap one unknown-quality model for another. You do not know whether the current model is wrong, just that the inputs changed.'}
     ]},
   {id:'O03',domain:'operationalization',difficulty:2,
     narr:'You are launching a new model to replace an older one. The team wants a same-day cutover to "move fast."',
     q:'What is the right deployment pattern?',
     choices:[
       {text:'Shadow deploy the new model (no user impact) to compare against production on live traffic, then canary a small percentage with a rollback plan, then ramp.',correct:true,why:'CPMAI Operationalization prefers progressive exposure (shadow, canary, ramp, rollback plan) to catch production-only issues cheaply.'},
-      {text:'Full cutover tonight; the metrics look good.',trap:'governance_skipped',why:'Metrics from offline evaluation do not guarantee production parity. Full cutover removes your safety net.'},
-      {text:'Replace only if users complain.',trap:'conceptual',why:'User-driven rollout is no plan at all.'},
-      {text:'Keep both models live forever to be safe.',trap:'conceptual',why:'Indefinite dual-model operation has its own cost and governance overhead.'}
+      {text:'Full cutover tonight; the documented offline metrics look strong and the team has validated the new model on the labeled holdout, so progressive exposure adds nothing but delay.',trap:'governance_skipped',why:'Metrics from offline evaluation do not guarantee production parity. Full cutover removes your safety net at exactly the moment production-only issues are most likely to surface.'},
+      {text:'Replace the old model only if users start complaining about the new one through the support channel; that gives a documented signal-driven trigger for rollback.',trap:'conceptual',why:'User-driven rollout is no plan at all. Complaints lag failure by hours or days, and many silent failures generate no complaints at all.'},
+      {text:'Keep both models live forever to be safe; running them in parallel indefinitely guarantees that any issue with the new one can be detected against the old one.',trap:'conceptual',why:'Indefinite dual-model operation has its own cost and governance overhead. Two production models with no decommission plan is technical debt by design.'}
     ]},
   {id:'O04',domain:'operationalization',difficulty:3,
     narr:'A new recommendation model will be A/B tested. The PM wants "just flip the feature flag and check revenue next week."',
     q:'What is missing from that plan?',
     choices:[
       {text:'Pre-registered success metrics, minimum detectable effect, sample size and power calculation, randomization unit (user, session, etc.), guardrail metrics, and analysis plan that pre-commits to decisions.',correct:true,why:'A/B tests without pre-registration, power, and guardrails produce post-hoc narratives. CPMAI Operationalization demands rigorous causal measurement, not vibes.'},
-      {text:'Nothing; A/B tests are self-explanatory.',trap:'metric_misuse',why:'"Look at revenue" is not an experiment protocol.'},
-      {text:'Run it and let the team argue later.',trap:'governance_skipped',why:'Post-hoc analysis without pre-registration invites cherry-picking.'},
-      {text:'Skip the A/B and ship to 100%.',trap:'conceptual',why:'Skipping causal measurement to save time is the pattern that burns teams.'}
+      {text:'Nothing is missing; A/B tests are self-explanatory and the documented revenue metric will tell us within a week whether the model is helping.',trap:'metric_misuse',why:'"Look at revenue" is not an experiment protocol. Without pre-registration, power, and guardrails the team will produce a post-hoc narrative either way.'},
+      {text:'Run the test as the PM described and let the team argue about the interpretation later once the numbers are in; the data will settle the disagreement.',trap:'governance_skipped',why:'Post-hoc analysis without pre-registration invites cherry-picking. The argument afterward becomes about which slice of the data is most flattering.'},
+      {text:'Skip the A/B test entirely and ship the new model to 100% of users; an A/B test slows the rollout and the offline numbers already validated the model on labeled holdout.',trap:'conceptual',why:'Skipping causal measurement to save time is the pattern that burns teams. Offline numbers cannot tell you whether the change moves your actual KPI.'}
     ]},
   {id:'O05',domain:'operationalization',difficulty:2,
     narr:'Your new model is 3x more accurate but takes 450ms per call. SLO is 100ms.',
     q:'What is the deployment decision?',
     choices:[
       {text:'Do not ship. Latency is a first-class operational constraint. Options: distill/quantize, batch inference, cache, or ship a smaller model that meets SLO and revisit later.',correct:true,why:'CPMAI Operationalization treats latency (and throughput, cost, reliability) as a hard gate. Accuracy gains that violate SLOs are not production-ready.'},
-      {text:'Ship and ask users for patience.',trap:'governance_skipped',why:'Breaking SLO is a silent tax on downstream systems.'},
-      {text:'Relax SLO to 500ms.',trap:'governance_skipped',why:'Moving the SLO to match the model skips the product owner and architecture review.'},
-      {text:'Accuracy dominates; ship it.',trap:'metric_misuse',why:'Offline accuracy is not a production metric.'}
+      {text:'Ship the new model and ask users for patience while the team optimizes latency in a follow-up sprint; the documented accuracy gain justifies the temporary regression.',trap:'governance_skipped',why:'Breaking SLO is a silent tax on every downstream system. "Temporary" latency regressions in production routinely become permanent without active rollback.'},
+      {text:'Relax the documented latency SLO to 500ms in the service contract; the new performance envelope reflects what the better model can actually deliver in production.',trap:'governance_skipped',why:'Moving the SLO to match the model skips the product owner and architecture review. SLOs are negotiated commitments, not modeling-team variables.'},
+      {text:'Accuracy dominates the production decision; ship the new model and let the SLO discussion catch up to the documented accuracy lift after the milestone review.',trap:'metric_misuse',why:'Offline accuracy is not a production metric. The system contract is latency at SLO; accuracy beyond SLO is unreachable to users who time out.'}
     ]},
   {id:'O06',domain:'operationalization',difficulty:2,
     narr:'Retraining cadence: "whenever we feel like it" is what you inherited.',
     q:'What is the right operational posture?',
     choices:[
       {text:'Trigger retraining on signals (drift thresholds, performance regression, data volume milestones) or a fixed cadence informed by the rate of drift, with automated offline evaluation and approval gates before promotion.',correct:true,why:'Retraining is a policy, not a vibe. CPMAI Operationalization requires explicit triggers and promotion gates.'},
-      {text:'Retrain weekly regardless.',trap:'conceptual',why:'Blind cadence may retrain into noise or miss real drift.'},
-      {text:'Never retrain; more data usually helps later.',trap:'conceptual',why:'Stale models accrue silent failure.'},
-      {text:'Let users force retrains via a support ticket.',trap:'governance_skipped',why:'Reactive retraining via ad hoc requests skips measurement and governance.'}
+      {text:'Retrain weekly regardless of signal; a documented fixed cadence is simpler to operate than a signal-driven trigger and keeps the model continuously fresh against drift.',trap:'conceptual',why:'Blind cadence may retrain into noise or miss real drift. Weekly is also expensive in compute and validation time for changes that may not have happened.'},
+      {text:'Never retrain the production model; the original training set is documented and validated, and more recent data has not been quality-checked the same way.',trap:'conceptual',why:'Stale models accrue silent failure. The "validated original" framing freezes the model against a world that does not stop changing.'},
+      {text:'Let users force retrains via a support ticket when they notice degradation; that creates a documented user-driven signal that something needs attention.',trap:'governance_skipped',why:'Reactive retraining via ad hoc requests skips measurement and governance. User signals are noisy and lagging, and they invite political pressure into the retraining decision.'}
     ]},
   {id:'O07',domain:'operationalization',difficulty:3,
     narr:'You find that the feature "rolling_7d_mean" is computed differently in training vs serving. Offline metrics were great; online metrics are mediocre.',
     q:'What is the issue?',
     choices:[
       {text:'Training/serving skew in feature pipelines. Unify the feature computation (shared library or feature store), add integration tests that compare train-time and serve-time feature values on the same inputs, and re-evaluate.',correct:true,why:'Training/serving skew is a top cause of the "worked in offline, bombed in production" pattern. CPMAI Operationalization expects a feature store or equivalent discipline.'},
-      {text:'Retrain the model with more data.',trap:'conceptual',why:'More data does not fix a pipeline mismatch.'},
-      {text:'Average the offline and online predictions.',trap:'conceptual',why:'Averaging bad-pipeline outputs does not restore correctness.'},
-      {text:'Remove the feature.',trap:'conceptual',why:'Removing a signal to mask a pipeline bug is avoidance, not a fix.'}
+      {text:'Retrain the production model with more data and the documented training pipeline; a larger and fresher training set will overwhelm the small computational difference between training and serving.',trap:'conceptual',why:'More data does not fix a pipeline mismatch. The model still serves on the wrong feature values regardless of how much data went into training.'},
+      {text:'Average the offline and online predictions to smooth out the discrepancy in the rolling_7d_mean feature; the averaged output validates against both pipelines without changing either.',trap:'conceptual',why:'Averaging bad-pipeline outputs does not restore correctness. Both inputs reflect different feature definitions and combining them just splits the error.'},
+      {text:'Remove the rolling_7d_mean feature from the model and retrain without it; eliminating the inconsistent feature avoids the train-serve mismatch entirely going forward.',trap:'conceptual',why:'Removing a signal to mask a pipeline bug is avoidance, not a fix. Other features may have the same skew and you have not validated them.'}
     ]},
   {id:'O08',domain:'operationalization',difficulty:1,
     narr:'Deploying v2 of a model. Your lead says "we do not need version tracking; we have git."',
     q:'Why push back?',
     choices:[
       {text:'Model artifacts include code, data snapshot, trained weights, and environment. Git captures only code. You need model-artifact versioning (model registry) tied to the data version, training run, and evaluation record for reproducibility and rollback.',correct:true,why:'Git-only versioning is the most common operationalization gap. Without full artifact versioning, rollback and audit are impossible.'},
-      {text:'Fine; git covers everything relevant.',trap:'conceptual',why:'Code alone does not reproduce a trained model.'},
-      {text:'Save weights in a shared folder and move on.',trap:'governance_skipped',why:'Unversioned folder storage will not survive the first audit.'},
-      {text:'Only version models that are public-facing.',trap:'governance_skipped',why:'Internal models still need rollback and audit capability.'}
+      {text:'Fine; git covers everything relevant for reproducibility, including the training script, the configuration, and the documented commit hash that produced the v2 model.',trap:'conceptual',why:'Code alone does not reproduce a trained model. Training data version, environment, and weights are equally part of the artifact and live outside git.'},
+      {text:'Save the weights in a shared network folder labeled with the date and move on; the team can find any historical model they need by file timestamp if a rollback is required.',trap:'governance_skipped',why:'Unversioned folder storage will not survive the first audit. Timestamps are not authoritative and the data version that produced each weight file is unrecoverable.'},
+      {text:'Only version models that are public-facing or customer-impacting; internal back-office models do not warrant the documentation overhead of a model registry.',trap:'governance_skipped',why:'Internal models still need rollback and audit capability. The blast radius of an internal model in a critical decision path can match a public one.'}
     ]},
   {id:'O09',domain:'operationalization',difficulty:3,
     narr:'Production model starts emitting a spike of low-confidence predictions. The on-call engineer asks "what&rsquo;s the runbook?"',
     q:'What should already exist?',
     choices:[
       {text:'Documented incident response: detection thresholds, paging policy, rollback/fallback procedure, human-override path, communication plan to stakeholders, and post-incident review template.',correct:true,why:'CPMAI Operationalization treats models as production services requiring SRE-grade incident response. Creating the runbook during the incident is too late.'},
-      {text:'Incident response is unnecessary for ML.',trap:'governance_skipped',why:'ML systems fail in specific ways; absence of a runbook is the governance gap.'},
-      {text:'Let it ride until Monday.',trap:'governance_skipped',why:'Live degradation is not a Monday problem.'},
-      {text:'Restart the service and see if it resolves.',trap:'conceptual',why:'Turn-it-off-and-on-again is not a response plan for ML degradation.'}
+      {text:'Incident response is unnecessary for ML services because the model itself does not crash like a traditional service; the runbook overhead is not justified for predictive systems.',trap:'governance_skipped',why:'ML systems fail in specific ways (drift, miscalibration, silent skew); absence of a runbook is the governance gap, not the technology choice.'},
+      {text:'Let the low-confidence spike ride until Monday morning when the on-call team is fresh and the documented business hours start; weekend escalation should be reserved for outages.',trap:'governance_skipped',why:'Live degradation is not a Monday problem. The model is making low-confidence decisions on real users right now, and the cost compounds every hour.'},
+      {text:'Restart the model serving process and see if the spike resolves on its own; service restarts are the documented first response in the on-call playbook for other systems.',trap:'conceptual',why:'Turn-it-off-and-on-again is not a response plan for ML degradation. The model code is not crashing; the underlying inputs or distributions have shifted.'}
     ]},
   {id:'O10',domain:'operationalization',difficulty:2,
     narr:'A new model launches tomorrow. Before launch, what single artifact do you absolutely require?',
     q:'Choose the non-negotiable pre-launch artifact.',
     choices:[
       {text:'A rollback plan: how to revert to the prior model within minutes, including config, traffic routing, and a verification check.',correct:true,why:'CPMAI Operationalization treats rollback readiness as a launch-blocking requirement. Everything else can be fixed forward; a failed launch without rollback cannot.'},
-      {text:'A celebration announcement.',trap:'conceptual',why:'Announcements do not protect users.'},
-      {text:'A second A/B test plan for next quarter.',trap:'conceptual',why:'Future experiments do not derisk tomorrow.'},
-      {text:'A bigger model in the wings.',trap:'conceptual',why:'Upgrades are not a substitute for rollback.'}
+      {text:'A celebration announcement to leadership and customers; documenting the launch milestone publicly creates accountability and signals that the team is confident in the new model.',trap:'conceptual',why:'Announcements do not protect users. Public commitment also makes rollback politically harder, which is the opposite of what production launches need.'},
+      {text:'A documented second A/B test plan for next quarter to validate the model further once it has been live in production for several weeks of organic usage.',trap:'conceptual',why:'Future experiments do not derisk tomorrow. Tomorrow\u2019s launch needs a rollback plan now, not a follow-on test scheduled three months out.'},
+      {text:'A bigger and more capable model staged in the wings to roll forward to if the new launch shows any issues in the first 24 hours of documented production traffic.',trap:'conceptual',why:'Upgrades are not a substitute for rollback. Rolling forward into a third unknown after a failing second one compounds risk.'}
     ]},
 
   // ========= GOVERNANCE (10) =========
