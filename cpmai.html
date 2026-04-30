@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.7</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.8</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -430,9 +430,9 @@ const SCENARIOS = [
     q:'How should success be framed for this project?',
     choices:[
       {text:'Define success in business terms: expected cost of false positives vs false negatives, plus a required human-in-the-loop gate for final authority.',correct:true,why:'Success criteria must reflect business impact asymmetry AND accountability. For safety-critical decisions, CPMAI requires a human decision authority.'},
-      {text:'Target 99.9% accuracy across all historical scrubs.',trap:'metric_misuse',why:'Accuracy ignores the massive cost asymmetry between false positives and false negatives. Wrong metric for imbalanced, high-consequence decisions.'},
-      {text:'Maximize AUROC on the historical scrub dataset.',trap:'metric_misuse',why:'AUROC is threshold-agnostic and does not reflect business cost. Also hides class imbalance effects.'},
-      {text:'Let the model make the final call to remove human bias.',trap:'governance_skipped',why:'Removing human authority over crew-safety decisions skips governance. CPMAI requires accountability structures for high-stakes AI.'}
+      {text:'Target 99.9% accuracy across all historical scrubs and present that as the success metric to Fleet Command, since accuracy is the easiest number to communicate up the chain of command.',trap:'metric_misuse',why:'Accuracy ignores the massive cost asymmetry between false positives and false negatives. Wrong metric for imbalanced, high-consequence decisions, no matter how communicable.'},
+      {text:'Maximize AUROC on the historical scrub dataset; AUROC handles imbalanced data better than raw accuracy and is the standard metric in published scrub-prediction literature.',trap:'metric_misuse',why:'AUROC is threshold-agnostic and does not reflect business cost. It also still understates class-imbalance effects on the operating point that matters.'},
+      {text:'Let the model make the final call to remove human bias and ensure consistent decisions across launch windows, since waiting on a Mission Director gate adds latency the schedule cannot absorb.',trap:'governance_skipped',why:'Removing human authority over crew-safety decisions skips governance. CPMAI requires accountability structures for high-stakes AI, even when the human introduces latency.'}
     ]},
   {id:'B03',domain:'business',difficulty:2,
     narr:'Mining colony chief wants "AI to optimize drill head wear." An engineer points out there is a well-known Weibull curve for drill-head failure that a spreadsheet handles today.',
@@ -448,63 +448,63 @@ const SCENARIOS = [
     q:'In Business Understanding, what is the non-negotiable stakeholder outcome?',
     choices:[
       {text:'Document a shared definition of "anomaly," who is authorized to act on alerts, and what acceptable false-alarm and missed-alarm rates are for each stakeholder group.',correct:true,why:'Business Understanding is not complete until stakeholder agreement exists on problem definition, decision authority, and tolerance for each error mode. Without this, evaluation criteria cannot be set.'},
-      {text:'Pick the model type and get engineer sign-off.',trap:'wrong_phase',why:'Model selection belongs to Modeling, not Business Understanding.'},
-      {text:'Get data access approvals from the AI governance board.',trap:'wrong_phase',why:'Data access is Data Understanding. It matters, but it is not the non-negotiable outcome of Business Understanding.'},
-      {text:'Publish a project charter with a 6-month timeline.',trap:'conceptual',why:'A timeline without a problem definition is schedule theater. CPMAI prioritizes problem clarity first.'}
+      {text:'Pick the model type that life-support engineers prefer and get a documented sign-off so the project has technical-team backing before it goes to the governance board for review.',trap:'wrong_phase',why:'Model selection belongs to Modeling, not Business Understanding. Engineer sign-off on architecture this early commits the project to a model class before the problem is even framed.'},
+      {text:'Get data access approvals from the AI governance board so the data team can begin pulling subsystem telemetry while problem framing continues in parallel.',trap:'wrong_phase',why:'Data access is Data Understanding. It matters, but parallelizing it with an unframed problem just produces a populated database against the wrong target.'},
+      {text:'Publish a project charter with a 6-month timeline that names the working group, the technical lead, and a deployment milestone for the lunar life-support system.',trap:'conceptual',why:'A timeline without a problem definition is schedule theater. Naming the team and the milestone does not turn an undefined problem into a defined one.'}
     ]},
   {id:'B05',domain:'business',difficulty:2,
     narr:'A proposed AI will re-route deep-space comm packets to reduce latency. The network team says current rule-based routing already hits 98% of the theoretical minimum latency.',
     q:'What business-phase question should determine whether to proceed?',
     choices:[
       {text:'What is the expected business value of closing the remaining 2% gap, and does it exceed the cost of building, deploying, and governing an ML system?',correct:true,why:'Value vs. cost framing is the core of Business Understanding. "Can we improve it?" is the wrong question; "is the improvement worth it?" is the right one.'},
-      {text:'Can a neural network beat the rule-based router in benchmarks?',trap:'wrong_phase',why:'Benchmarking a model before the business case exists is a phase jump. The ROI gate comes first.'},
-      {text:'Do we have enough GPU budget for training?',trap:'wrong_phase',why:'Compute cost is relevant in Modeling and Operationalization, not the initial go/no-go decision.'},
-      {text:'Is the data clean enough to train on?',trap:'wrong_phase',why:'Data readiness is Data Understanding. The business decision comes first.'}
+      {text:'Can we validate that a neural-network architecture beats the rule-based router in offline benchmarks against the same comm-packet logs the network team uses today?',trap:'wrong_phase',why:'Benchmarking a model before the business case exists is a phase jump. Validation against logs answers a Modeling question; the ROI gate must close first.'},
+      {text:'Do we have enough GPU budget for training a sequence model at the scale needed to do real-time deep-space packet routing across the relay network?',trap:'wrong_phase',why:'Compute cost is relevant in Modeling and Operationalization. Asking it now lets infrastructure constraints shape a problem that has not been framed.'},
+      {text:'Is the comm-packet data clean enough to train on, given that the network team flagged some legacy formats from before the 2024 protocol upgrade?',trap:'wrong_phase',why:'Data readiness is Data Understanding. The business go/no-go decision comes first, regardless of how interesting the data hygiene question is.'}
     ]},
   {id:'B06',domain:'business',difficulty:3,
     narr:'Orbital manufacturing wants AI-driven visual defect detection. The current manual QC has a 3% escape rate. Leadership says "get it to 0%."',
     q:'How do you respond?',
     choices:[
       {text:'Reframe the target as a cost-weighted reduction (e.g., 3%&rarr;0.5%) with explicit error-cost inputs, and set a human re-inspection threshold. Zero defect-escape is not a realistic ML target.',correct:true,why:'Unrealistic targets corrupt every downstream phase. Business Understanding requires converting aspirational goals into measurable, achievable success criteria tied to cost.'},
-      {text:'Accept the target and plan an ensemble that combines 5 models to hit zero escape.',trap:'metric_misuse',why:'No real-world defect detector hits zero escape. Accepting an impossible target guarantees failure and poisons metrics downstream.'},
-      {text:'Commit to zero escape and compensate by inspecting every unit manually after ML.',trap:'conceptual',why:'That defeats the business case for ML. If humans inspect everything anyway, the ML adds cost with no labor savings.'},
-      {text:'Build the model first; negotiate targets based on what it achieves.',trap:'wrong_phase',why:'Letting the model set the target inverts the CPMAI phase order. Business defines success; Modeling chases it.'}
+      {text:'Accept the target and plan an ensemble of 5 different architectures voting on each defect; ensembles consistently outperform single models in published QC literature and should close the remaining 3% gap.',trap:'metric_misuse',why:'No real-world defect detector hits zero escape. Accepting an impossible target guarantees failure no matter how clever the ensemble.'},
+      {text:'Commit to zero escape and compensate by inspecting every unit manually after the ML stage flags it; the ML reduces inspector load on the easy cases while leadership keeps its target intact.',trap:'conceptual',why:'That defeats the business case for ML. If humans re-inspect every unit anyway, the ML adds cost and complexity with no labor savings.'},
+      {text:'Build the model first using the existing QC dataset, then negotiate realistic targets with leadership based on what the model actually achieves on held-out validation.',trap:'wrong_phase',why:'Letting the model set the target inverts the CPMAI phase order. Business defines success; Modeling chases it. \"Build first, negotiate later\" is the failure pattern.'}
     ]},
   {id:'B07',domain:'business',difficulty:2,
     narr:'Cargo route optimization across 14 orbital waypoints. Someone asks whether this is a supervised, unsupervised, or reinforcement-learning problem.',
     q:'How do you frame this in Business Understanding?',
     choices:[
       {text:'Problem type is a Modeling-phase question. In Business Understanding we confirm it is an optimization problem with a defined objective (e.g., minimize fuel subject to time constraints) and that AI/ML adds value over classical optimization.',correct:true,why:'CPMAI keeps problem framing (business) separate from algorithm class (modeling). Classical OR methods may solve this; ML is not required just because "optimization" is in the title.'},
-      {text:'Start building a reinforcement learning agent immediately.',trap:'wrong_phase',why:'Algorithm selection in phase 1 skips the business gate and the classical-baseline check.'},
-      {text:'It is unsupervised because there are no labels.',trap:'conceptual',why:'"No labels" does not automatically mean unsupervised ML; optimization problems are their own class.'},
-      {text:'Confirm which sensors we have, then decide.',trap:'wrong_phase',why:'Sensor inventory is Data Understanding. Business framing comes first.'}
+      {text:'Start building a reinforcement-learning agent immediately; RL is the obvious fit for sequential routing decisions across the 14 waypoints and gives the team something concrete to demo to stakeholders.',trap:'wrong_phase',why:'Algorithm selection in phase 1 skips the business gate and the classical-baseline check. \"Obvious fit\" is exactly the framing that bypasses Phase 1 in failed projects.'},
+      {text:'It is unsupervised because there are no explicit labels in the cargo-routing logs and the algorithm has to discover route patterns from the historical waypoint sequences alone.',trap:'conceptual',why:'\"No labels\" does not automatically mean unsupervised ML; optimization problems are their own class with their own toolkit (linear programming, OR, planners) that may not need ML at all.'},
+      {text:'Confirm which onboard sensors we have at each waypoint and then decide the algorithm class once we know what input data is actually available across the route network.',trap:'wrong_phase',why:'Sensor inventory is Data Understanding. Business framing comes first; otherwise sensors drive the problem instead of the problem driving sensor needs.'}
     ]},
   {id:'B08',domain:'business',difficulty:2,
     narr:'The exoplanet survey team asks for "an AI to discover habitable worlds" in the next 12 months.',
     q:'What gap do you surface?',
     choices:[
       {text:'The request is unbounded; you need a bounded, measurable problem with ground truth and evaluation criteria (e.g., classify candidates from a labeled catalog at a specified recall).',correct:true,why:'"Discover habitable worlds" has no ground truth and no evaluation path. Business Understanding turns vision statements into bounded, evaluable problems.'},
-      {text:'Request more GPU resources.',trap:'wrong_phase',why:'Infrastructure is an operationalization concern, and moot without a defined problem.'},
-      {text:'Download every published exoplanet dataset.',trap:'wrong_phase',why:'Data hoarding without a problem definition is a data-phase shortcut that leads to scope creep.'},
-      {text:'Commit to 95% recall as the target.',trap:'metric_misuse',why:'A metric target picked without business context (what recall, over what class, at what precision) is meaningless.'}
+      {text:'Request more GPU resources from the survey team\u2019s compute allocation so the project can run a deep model across the full exoplanet candidate catalog within the 12-month window.',trap:'wrong_phase',why:'Infrastructure is an Operationalization concern, and it is moot without a defined problem. Compute scaling cannot rescue an unbounded vision statement.'},
+      {text:'Download every published exoplanet dataset along with the survey team\u2019s raw transit photometry so the data foundation is in place before the modeling work starts.',trap:'wrong_phase',why:'Data hoarding without a problem definition is a data-phase shortcut that leads to scope creep and a multi-year ingestion effort that ends with no decision being supported.'},
+      {text:'Commit to 95% recall as the target metric for habitable-world candidates, since recall is the right framing when missing a real candidate is worse than flagging a false one in a survey context.',trap:'metric_misuse',why:'A metric target picked without business context (what recall, over what reference class, at what precision tradeoff) is meaningless. The framing is plausible, the absence of context is the trap.'}
     ]},
   {id:'B09',domain:'business',difficulty:3,
     narr:'Fleet Command wants AI to predict "crew morale" from biometric and comm-log data so the commander can intervene early.',
     q:'What is the first business-phase concern?',
     choices:[
       {text:'Is this an appropriate use of AI at all? Morale prediction from private data raises governance, consent, and harm risks that may invalidate the project before any modeling.',correct:true,why:'Business Understanding includes a feasibility-and-appropriateness gate. High-risk or ethically fraught use cases must be killed or redesigned here, not discovered later.'},
-      {text:'Collect all biometric and comm-log data immediately to maximize signal.',trap:'governance_skipped',why:'Data collection without consent and governance review on sensitive attributes is a textbook governance failure.'},
-      {text:'Pick a BERT-style model since comm logs are text.',trap:'wrong_phase',why:'Model selection before ethics and business gates is backward.'},
-      {text:'Use 90% accuracy as the success criterion.',trap:'metric_misuse',why:'Accuracy on an ethically questionable target is not success.'}
+      {text:'Collect all biometric and comm-log data immediately so the model has the maximum possible signal on day one; anything Fleet Command later vetoes can be filtered out at training time.',trap:'governance_skipped',why:'Data collection on sensitive attributes without consent and governance review is a textbook governance failure. \"Filter later\" does not retroactively grant consent.'},
+      {text:'Pick a BERT-style model architecture since comm logs are text-heavy; that anchors the technical plan and gives the team a clear starting point for fine-tuning on crew-specific language.',trap:'wrong_phase',why:'Model selection before ethics and business gates is backward. The data is sensitive enough that the project may not exist after governance review, regardless of architecture.'},
+      {text:'Use 90% accuracy on labeled morale states as the success criterion, since accuracy is the metric Fleet Command leadership already uses for crew-readiness scoring elsewhere.',trap:'metric_misuse',why:'Accuracy on an ethically questionable target is not success. Borrowing a familiar metric does not validate the underlying use case.'}
     ]},
   {id:'B10',domain:'business',difficulty:3,
     narr:'Two stakeholders disagree: Engineering wants an AI that minimizes false alarms. Safety wants one that never misses a true hazard. The project cannot optimize both freely.',
     q:'How does Business Understanding resolve this?',
     choices:[
       {text:'Force an explicit, documented tradeoff: set target operating point on the precision-recall curve, approved by the accountable executive, before any modeling begins.',correct:true,why:'CPMAI expects Business Understanding to close tradeoff debates in writing with the accountable owner. Ambiguity here guarantees Evaluation-phase disputes.'},
-      {text:'Have the modelers pick the best F1 threshold after training.',trap:'wrong_phase',why:'Letting the modeling team decide business tradeoffs after the fact inverts accountability.'},
-      {text:'Let the model pick its own threshold based on cross-validation.',trap:'metric_misuse',why:'CV-picked thresholds optimize a statistical surface, not a business cost surface.'},
-      {text:'Ship two models and let operators choose.',trap:'governance_skipped',why:'Pushing the tradeoff to end users with no policy guidance is a governance gap.'}
+      {text:'Have the modelers pick the best F1 threshold after training, since they will have the actual precision-recall curves and can balance the two empirically once results are in.',trap:'wrong_phase',why:'Letting the modeling team decide business tradeoffs after the fact inverts accountability. F1 is a balanced metric, but balanced is not what Engineering or Safety asked for.'},
+      {text:'Let the model pick its own threshold based on cross-validation, so the operating point is data-driven and not subject to political pressure from either Engineering or Safety.',trap:'metric_misuse',why:'CV-picked thresholds optimize a statistical surface, not a business cost surface. Removing politics also removes the legitimate tradeoff debate that should be resolved in writing.'},
+      {text:'Ship two models, one tuned for fewer false alarms and one tuned for higher recall, and let bridge operators pick the one that fits each mission profile.',trap:'governance_skipped',why:'Pushing the tradeoff to end users without a documented policy is a governance gap. Operator choice is not a substitute for executive sign-off.'}
     ]},
 
   // ========= DATA (10) =========

@@ -75,7 +75,7 @@ function expect(actual, expected, name) {
       `expected vX.Y format, got ${badge}`);
 
     // Mode buttons present
-    const modes = await page.$$eval('.mode', els => els.map(e => e.querySelector('h3').textContent));
+    const modes = await page.$$eval('.mode', els => els.filter(e => e.querySelector('h3')).map(e => e.querySelector('h3').textContent));
     record(modes.length === 3, `3 mode buttons on home (got ${modes.length})`, modes.join(' | '));
 
     await ctx.close();
@@ -99,7 +99,7 @@ function expect(actual, expected, name) {
     const page = await ctx.newPage();
     await page.goto(HTML_URL, { waitUntil: 'load' });
     // Get sizes of all clickable .mode and .btn elements on home
-    const sizes = await page.$$eval('.mode, .btn', els => els.map(el => {
+    const sizes = await page.$$eval('div.mode, .btn', els => els.map(el => {
       const r = el.getBoundingClientRect();
       return { tag: el.className.split(' ')[0], w: r.width, h: r.height };
     }));
