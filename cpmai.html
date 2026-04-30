@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.12</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.13</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -881,90 +881,90 @@ const SCENARIOS = [
     q:'What is the governance concern?',
     choices:[
       {text:'ZIP code is a known proxy for protected attributes (race, income, national origin). Remove or audit the feature; evaluate subgroup impact; document the decision in the model card.',correct:true,why:'CPMAI Governance flags proxy variables for protected attributes even when no protected attribute is named. Removal alone is insufficient without subgroup audit.'},
-      {text:'It is fine; ZIP is public information.',trap:'governance_skipped',why:'Publicness is unrelated to being a protected-attribute proxy.'},
-      {text:'Keep it; model performance is what matters.',trap:'governance_skipped',why:'Performance does not justify proxy discrimination.'},
-      {text:'Hash the ZIP; problem solved.',trap:'governance_skipped',why:'Hashing does not remove signal correlation with protected attributes.'}
+      {text:'It is fine; ZIP code is public information that anyone can look up, so using it as a feature does not raise the kind of privacy concern that protected-attribute fields would.',trap:'governance_skipped',why:'Publicness is unrelated to being a protected-attribute proxy. The governance issue is what ZIP correlates with, not whether it is publicly available.'},
+      {text:'Keep the ZIP feature in the model; the documented performance lift it provides is what matters for the crew-assignment outcomes that HR is being measured on.',trap:'governance_skipped',why:'Performance does not justify proxy discrimination. A model that performs well by encoding race or income proxies is not validated, it is biased.'},
+      {text:'Hash the ZIP code so the literal value is not visible to the model and the privacy concern is resolved without losing the predictive signal in the training data.',trap:'governance_skipped',why:'Hashing does not remove signal correlation with protected attributes. The model still learns the same relationships through the hashed feature.'}
     ]},
   {id:'G02',domain:'governance',difficulty:2,
     narr:'The data team wants to use previously collected crew wellness data for a new morale-prediction model. Original consent covered "medical triage only."',
     q:'What is required?',
     choices:[
       {text:'Purpose limitation applies: collect new consent or exclude the data from the new use. Document the decision and data-use rationale in the governance record.',correct:true,why:'CPMAI Governance requires respect for the original purpose of collection. Reuse for new purposes requires new consent or a governance exception with documented justification.'},
-      {text:'Use it; the data is already in-house.',trap:'governance_skipped',why:'In-house does not mean consented for the new purpose.'},
-      {text:'De-identify and use freely.',trap:'governance_skipped',why:'De-identification does not address purpose limitation.'},
-      {text:'Ask the model only to use it implicitly.',trap:'governance_skipped',why:'There is no "implicit use" exemption in governance.'}
+      {text:'Use the existing wellness data for the new morale model; the data is already in-house and was lawfully collected, so the new use is a downstream extension of the original consent.',trap:'governance_skipped',why:'In-house does not mean consented for the new purpose. Original consent for medical triage cannot be stretched to cover morale prediction.'},
+      {text:'De-identify the wellness records by removing crew names and ID numbers, then use the data freely for the new model since the records can no longer be linked to individuals.',trap:'governance_skipped',why:'De-identification does not address purpose limitation. The records were collected for a specific use; that constraint travels with the data, not just the identifiers.'},
+      {text:'Ask the model to only use the wellness data implicitly through learned representations, so individual records never appear in the documented training inputs of the morale model.',trap:'governance_skipped',why:'There is no "implicit use" exemption in governance. The model still trained on the data; the framing of how it consumed it does not change the consent question.'}
     ]},
   {id:'G03',domain:'governance',difficulty:2,
     narr:'A sentencing-adjacent tool (crew disciplinary recommendation) has AUROC 0.87. Legal asks whether the model can make final decisions.',
     q:'What is the required safeguard?',
     choices:[
       {text:'Human-in-the-loop with meaningful review authority: the model advises; a qualified human decides and documents rationale. No autonomous high-stakes adverse actions.',correct:true,why:'CPMAI Governance mandates human oversight for high-stakes decisions against individuals. Advisory mode with documented human override is the baseline.'},
-      {text:'Let the model decide; AUROC is high.',trap:'governance_skipped',why:'Performance never justifies autonomous high-stakes adverse decisions.'},
-      {text:'Let the model decide when AUROC is above 0.9.',trap:'governance_skipped',why:'No threshold justifies abdicating human authority in this class of decisions.'},
-      {text:'Hide the model output from the human to prevent anchoring.',trap:'governance_skipped',why:'Hiding the output removes auditability without solving anchoring bias.'}
+      {text:'Let the model make the disciplinary recommendation directly; AUROC of 0.87 is documented as strong performance, and removing the human from the loop also removes inconsistency in disciplinary outcomes across the fleet.',trap:'governance_skipped',why:'Performance never justifies autonomous high-stakes adverse decisions. Consistency that comes from a single biased rule is not a fairness improvement.'},
+      {text:'Let the model decide autonomously when AUROC is above 0.9 on the validated holdout, and route only borderline cases to human review; that scales the team\u2019s reviewer capacity.',trap:'governance_skipped',why:'No threshold justifies abdicating human authority in this class of decisions. The metric is also unrelated to the fairness and accountability concerns the safeguard exists for.'},
+      {text:'Hide the model output from the reviewing human to prevent anchoring bias and let the human reach an independent decision; the model output is then logged separately for audit purposes.',trap:'governance_skipped',why:'Hiding the output removes auditability of the human-model agreement and does not solve anchoring; it just makes the bias harder to measure.'}
     ]},
   {id:'G04',domain:'governance',difficulty:1,
     narr:'You are handed a vendor model trained on an undisclosed dataset with no documentation.',
     q:'What is the governance action?',
     choices:[
       {text:'Require a model card, data provenance, intended-use statement, known-failure list, and evaluation artifact before any deployment; escalate to procurement if vendor refuses.',correct:true,why:'CPMAI Governance extends to procurement. Undocumented third-party models are a governance red flag; accepting them creates downstream liability and auditability gaps.'},
-      {text:'Ship it; the vendor is reputable.',trap:'governance_skipped',why:'Reputation is not documentation.'},
-      {text:'Reverse-engineer behavior after deployment.',trap:'governance_skipped',why:'Post-hoc reverse engineering does not fix the pre-deployment governance gap.'},
-      {text:'Use it only for internal decisions.',trap:'governance_skipped',why:'Internal use still affects people and still requires documentation.'}
+      {text:'Ship the vendor model directly; the vendor is a documented reputable supplier and their other customers have validated the model in production deployments similar to ours.',trap:'governance_skipped',why:'Reputation is not documentation. Other customers\u2019 deployments do not transfer the governance artifacts our procurement process requires.'},
+      {text:'Reverse-engineer the model behavior after deployment by running probe inputs and recording outputs; that produces a documented behavior profile without holding up the launch.',trap:'governance_skipped',why:'Post-hoc reverse engineering does not fix the pre-deployment governance gap. Probing produces an external behavior trace, not provenance, training data, or intended-use scoping.'},
+      {text:'Use the vendor model only for internal back-office decisions where customers are not directly affected; that limits the documented governance exposure while we work on artifacts.',trap:'governance_skipped',why:'Internal use still affects people and still requires documentation. The blast radius of an internal model in a critical workflow can match a customer-facing one.'}
     ]},
   {id:'G05',domain:'governance',difficulty:3,
     narr:'Your model aggregates individual crew health data to produce station-level dashboards. Leadership asks whether this is "safe."',
     q:'What governance mechanism applies?',
     choices:[
       {text:'Use privacy-preserving aggregation (k-anonymity or differential privacy with appropriate epsilon), restrict dashboard granularity, and audit for re-identification risk; document the privacy decision and residual risk.',correct:true,why:'Aggregation alone does not guarantee privacy; small-cell re-identification is a known failure. Formal privacy mechanisms and residual-risk documentation are CPMAI governance standards.'},
-      {text:'Aggregation removes privacy risk automatically.',trap:'governance_skipped',why:'Aggregation can be undone by re-identification attacks on small cells.'},
-      {text:'Show all data; transparency beats privacy.',trap:'governance_skipped',why:'Transparency does not override individual privacy rights.'},
-      {text:'Encrypt the dashboard file.',trap:'governance_skipped',why:'Encryption at rest does not address inference-level privacy.'}
+      {text:'Aggregation removes the privacy risk automatically; once individual records are summarized into station-level statistics, the underlying data cannot be recovered from the documented dashboard.',trap:'governance_skipped',why:'Aggregation can be undone by re-identification attacks on small cells. Station-level numbers can still expose specific crew members when the cell size is tiny.'},
+      {text:'Show all the underlying data on the dashboard; leadership transparency outweighs individual privacy concerns when the data is being used for documented station-management decisions.',trap:'governance_skipped',why:'Transparency does not override individual privacy rights. Crew did not consent to leadership-level visibility of their personal health data.'},
+      {text:'Encrypt the dashboard file at rest and in transit; encryption keeps the underlying data protected from unauthorized access while still letting authorized leadership view the documented results.',trap:'governance_skipped',why:'Encryption at rest does not address inference-level privacy. Once the dashboard renders, anyone with view access can re-identify small cells.'}
     ]},
   {id:'G06',domain:'governance',difficulty:2,
     narr:'Your AI system will be deployed across the fleet. Different jurisdictions (Earth, Lunar Authority, Martian Compact) have different regulations.',
     q:'What governance discipline applies?',
     choices:[
       {text:'Identify applicable regulations per jurisdiction, meet the strictest applicable requirement, and maintain region-specific configurations where mandated; document the compliance map.',correct:true,why:'CPMAI Governance expects explicit regulatory mapping. Assuming "one model fits all jurisdictions" invites non-compliance.'},
-      {text:'Build once; regulations will catch up.',trap:'governance_skipped',why:'Shipping ahead of compliance is how teams get pulled back by regulators.'},
-      {text:'Ignore jurisdictional differences; we run on the station.',trap:'governance_skipped',why:'Where the users are matters, not only where the system runs.'},
-      {text:'Let legal figure it out post-launch.',trap:'governance_skipped',why:'Compliance cannot be retrofitted cheaply.'}
+      {text:'Build the system once against the most common standard; regulations will catch up over time and the documented architecture can be adapted to specific jurisdictions later as needed.',trap:'governance_skipped',why:'Shipping ahead of compliance is how teams get pulled back by regulators. Retrofitting a deployed system to multiple jurisdictions is far more expensive than designing for them.'},
+      {text:'Ignore the jurisdictional differences and ship a single model; the system itself runs on the station, so the operating jurisdiction is unambiguous and the documented compliance is straightforward.',trap:'governance_skipped',why:'Where the users are matters, not only where the system runs. Earth-side users interacting with a station-hosted model bring Earth-side rules with them.'},
+      {text:'Let the legal team figure out the jurisdictional issues post-launch; legal review tends to surface specific concerns once a system is live and regulators can be engaged on documented behavior.',trap:'governance_skipped',why:'Compliance cannot be retrofitted cheaply. Discovering jurisdictional gaps after launch usually means expensive remediation or system pull-back.'}
     ]},
   {id:'G07',domain:'governance',difficulty:3,
     narr:'A dual-use risk review flags your navigation AI could be repurposed for targeting. Engineering pushes back: "we are not building a weapon."',
     q:'What is the correct governance response?',
     choices:[
       {text:'Dual-use assessment: document the risk, add technical mitigations (access controls, capability limits), licensing restrictions, and a disclosed intended-use statement. Engineering intent does not exempt downstream misuse risk.',correct:true,why:'CPMAI Governance expects dual-use risks to be assessed and mitigated regardless of original intent. Good-faith design does not remove responsibility for foreseeable misuse.'},
-      {text:'Dismiss the concern; we are not arming anything.',trap:'governance_skipped',why:'Intent of builders is not the standard; foreseeable misuse is.'},
-      {text:'Classify the project to avoid review.',trap:'governance_skipped',why:'Classification is not a substitute for risk mitigation.'},
-      {text:'Delegate responsibility to the customer.',trap:'governance_skipped',why:'Delegation does not transfer liability for foreseeable harms.'}
+      {text:'Dismiss the dual-use concern; we are not arming anything and the documented engineering intent is purely navigational, so the targeting framing is hypothetical and outside our responsibility.',trap:'governance_skipped',why:'Intent of builders is not the standard; foreseeable misuse is. Dual-use review exists precisely because hypothetical misuse becomes real misuse.'},
+      {text:'Classify the project under the documented restricted-information protocol to avoid extended ethics review; the classification limits exposure and naturally constrains who can repurpose the system.',trap:'governance_skipped',why:'Classification is not a substitute for risk mitigation. It hides the system from review without addressing any of the underlying misuse vectors.'},
+      {text:'Delegate the dual-use responsibility to the customer through a documented terms-of-use clause that prohibits weapons applications; that transfers the liability cleanly to the operating entity.',trap:'governance_skipped',why:'Delegation does not transfer liability for foreseeable harms. The builder retains responsibility for misuse that was foreseeable at design time, regardless of contract language.'}
     ]},
   {id:'G08',domain:'governance',difficulty:2,
     narr:'A production model caused a brief but measurable harm to a user group last week.',
     q:'What is the governance response?',
     choices:[
       {text:'Invoke the incident-response and harm-disclosure process: notify affected users per policy, file a post-incident review, update model card and known-failure list, and feed learnings into monitoring and future designs.',correct:true,why:'Harm disclosure and post-incident review are part of the accountability surface. CPMAI Governance treats these as required, not optional.'},
-      {text:'Quiet fix; avoid drawing attention.',trap:'governance_skipped',why:'Suppression of harm disclosure is a governance violation.'},
-      {text:'Blame users for edge-case behavior.',trap:'governance_skipped',why:'Attribution to users does not discharge accountability for model outputs.'},
-      {text:'Fix silently and update docs privately.',trap:'governance_skipped',why:'Private updates bypass stakeholder and user accountability.'}
+      {text:'Apply a quiet fix to the model and avoid drawing additional attention; the harm was brief and a low-profile remediation prevents reputational damage while the documented fix lands cleanly.',trap:'governance_skipped',why:'Suppression of harm disclosure is a governance violation. Even brief harms have to be surfaced through the disclosure process, not patched silently.'},
+      {text:'Attribute the harm to user edge-case behavior in the documented post-incident note; the affected user group used the system in ways the original training distribution did not represent.',trap:'governance_skipped',why:'Attribution to users does not discharge accountability for model outputs. The model produced the output that caused the harm, regardless of how the input got generated.'},
+      {text:'Fix the model silently and update the internal documentation privately; affected users do not need to know about the fix and a private record validates that we addressed the issue.',trap:'governance_skipped',why:'Private updates bypass stakeholder and user accountability. The disclosure process exists so affected users can adjust their own behavior or seek remedy.'}
     ]},
   {id:'G09',domain:'governance',difficulty:2,
     narr:'A legacy model, built 3 years ago by a team that has since disbanded, still powers a production decision. Documentation is sparse.',
     q:'What do you do?',
     choices:[
       {text:'Run a model-lifecycle review: assess whether the model still meets current evaluation, fairness, and governance standards; either re-document and re-validate, retrain, or sunset with a replacement plan.',correct:true,why:'CPMAI Governance includes sunsetting and lifecycle management. Legacy models without ownership are a latent risk, not an asset.'},
-      {text:'Leave it; it has not failed yet.',trap:'governance_skipped',why:'Absence of visible failure is not evidence of acceptable risk, especially without monitoring.'},
-      {text:'Let it run forever to preserve institutional knowledge.',trap:'governance_skipped',why:'Unowned production systems are liabilities.'},
-      {text:'Delete it immediately with no replacement.',trap:'conceptual',why:'Sunsetting requires a replacement plan or a documented decision to accept the capability loss.'}
+      {text:'Leave the legacy model running; it has not failed yet in three years of documented production operation, so the operational track record validates the risk profile as acceptable.',trap:'governance_skipped',why:'Absence of visible failure is not evidence of acceptable risk, especially without monitoring. The model could have been silently degrading the entire time.'},
+      {text:'Let it run indefinitely to preserve the institutional knowledge embedded in the original training; the disbanded team\u2019s domain expertise lives in this model and cannot be easily reconstructed.',trap:'governance_skipped',why:'Unowned production systems are liabilities. Embedded knowledge that nobody understands is not knowledge anyone can defend, audit, or update.'},
+      {text:'Delete the legacy model immediately with no replacement plan; the documented sparse documentation makes it impossible to defend in any future audit and removing it eliminates the risk surface.',trap:'conceptual',why:'Sunsetting requires a replacement plan or a documented decision to accept the capability loss. Sudden deletion creates a different operational problem.'}
     ]},
   {id:'G10',domain:'governance',difficulty:3,
     narr:'Your fleet wants to adopt a single "AI governance framework." Someone proposes copying a public framework verbatim.',
     q:'What is your guidance?',
     choices:[
       {text:'Adopt and adapt: use an established framework as scaffolding but tailor to your organization&rsquo;s risk, regulatory, and operational context; assign named owners for each control and measure adherence.',correct:true,why:'Governance frameworks without tailoring and named accountability become shelfware. CPMAI Governance requires operationalized controls, not imported templates.'},
-      {text:'Copy verbatim; frameworks are standards.',trap:'governance_skipped',why:'Unadapted frameworks miss organizational context and assign no accountability.'},
-      {text:'Skip frameworks; we will improvise.',trap:'governance_skipped',why:'Improvised governance is not governance.'},
-      {text:'Adopt five frameworks at once for coverage.',trap:'governance_skipped',why:'Overlapping frameworks without reconciliation create conflicting controls and no clear ownership.'}
+      {text:'Copy the framework verbatim into our documented governance program; published frameworks are recognized standards and adopting one cleanly avoids the politics of choosing what to keep.',trap:'governance_skipped',why:'Unadapted frameworks miss organizational context and assign no accountability. A framework with no named owners and no risk-tailoring is a binder of suggestions.'},
+      {text:'Skip the published frameworks entirely; we will improvise governance based on documented operational experience and adjust the controls as we encounter real situations in deployment.',trap:'governance_skipped',why:'Improvised governance is not governance. Without explicit controls and named owners, every governance question becomes a fresh judgment call subject to political pressure.'},
+      {text:'Adopt five different governance frameworks at once for the broadest possible coverage; the documented overlap creates redundancy and the strictest control across frameworks naturally wins where they conflict.',trap:'governance_skipped',why:'Overlapping frameworks without reconciliation create conflicting controls and no clear ownership. The "strictest wins" rule does not survive contact with real conflicting requirements.'}
     ]}
 ];
 
