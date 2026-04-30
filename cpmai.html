@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.13</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.14</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -501,7 +501,7 @@ const SCENARIOS = [
     narr:'Two stakeholders disagree: Engineering wants an AI that minimizes false alarms. Safety wants one that never misses a true hazard. The project cannot optimize both freely.',
     q:'How does Business Understanding resolve this?',
     choices:[
-      {text:'Force an explicit, documented tradeoff: set target operating point on the precision-recall curve, approved by the accountable executive, before any modeling begins.',correct:true,why:'CPMAI expects Business Understanding to close tradeoff debates in writing with the accountable owner. Ambiguity here guarantees Evaluation-phase disputes.'},
+      {text:'Force a documented tradeoff in writing: set target operating point on the precision-recall curve, approved by the accountable executive, before any modeling begins.',correct:true,why:'CPMAI expects Business Understanding to close tradeoff debates in writing with the accountable owner. Ambiguity here guarantees Evaluation-phase disputes.'},
       {text:'Have the modelers pick the best F1 threshold after training, since they will have the actual precision-recall curves and can balance the two empirically once results are in.',trap:'wrong_phase',why:'Letting the modeling team decide business tradeoffs after the fact inverts accountability. F1 is a balanced metric, but balanced is not what Engineering or Safety asked for.'},
       {text:'Let the model pick its own threshold based on cross-validation, so the operating point is data-driven and not subject to political pressure from either Engineering or Safety.',trap:'metric_misuse',why:'CV-picked thresholds optimize a statistical surface, not a business cost surface. Removing politics also removes the legitimate tradeoff debate that should be resolved in writing.'},
       {text:'Ship two models, one tuned for fewer false alarms and one tuned for higher recall, and let bridge operators pick the one that fits each mission profile.',trap:'governance_skipped',why:'Pushing the tradeoff to end users without a documented policy is a governance gap. Operator choice is not a substitute for executive sign-off.'}
@@ -1036,33 +1036,33 @@ const BOSSES = [
         q:'Primary data-phase concern?',
         choices:[
           {text:'Temporal and structural heterogeneity: align time windows per station, handle catalog changes explicitly (mapping or exclusion), and use time-based splits that reflect future serving context.',correct:true,why:'Historical data across heterogeneous entities requires explicit alignment and time-respecting splits.'},
-          {text:'Use the entire dataset as-is.',trap:'data_feasibility',why:'Ignoring heterogeneity produces biased forecasts toward older stations and deprecated products.'},
-          {text:'Random-split to maximize sample size.',trap:'data_feasibility',why:'Random splits leak future information.'},
-          {text:'Keep only last 6 months.',trap:'data_feasibility',why:'Discarding useful signal because of alignment difficulty is avoidance.'}
+          {text:'Use the entire 3-year transaction dataset as-is and let the model learn from the full documented history; more data is reliably better than throwing away records over alignment concerns.',trap:'data_feasibility',why:'Ignoring heterogeneity produces biased forecasts toward older stations and deprecated products. The model learns the history, not the relevant present.'},
+          {text:'Random-split the combined dataset to maximize the effective sample size and produce a documented validation estimate that is robust against the small-station tails.',trap:'data_feasibility',why:'Random splits leak future information. Demand forecasting is a time-series problem, and random splits guarantee the test set contains future data the train set saw.'},
+          {text:'Keep only the last 6 months of data so the catalog is consistent and the station openings are stable; the documented short window avoids the structural-heterogeneity problem entirely.',trap:'data_feasibility',why:'Discarding useful signal because of alignment difficulty is avoidance. Six months ignores yearly seasonality and validates against very few full demand cycles.'}
         ]},
       { phase:'modeling', narr:'Team debates a single global model vs. per-station models.',
         q:'What approach is most defensible?',
         choices:[
           {text:'A hierarchical model that shares information across stations while allowing per-station effects, with explicit validation on small-sample stations.',correct:true,why:'Hierarchical/partial-pooling models are the right fit when you need cross-station signal without ignoring station-specific dynamics.'},
-          {text:'A single global model; stations are interchangeable.',trap:'conceptual',why:'Stations are not interchangeable; that assumption biases against smaller stations.'},
-          {text:'Per-station models only, even on 6-month stations.',trap:'data_feasibility',why:'Tiny-sample per-station models overfit; they ignore shared structure.'},
-          {text:'Skip modeling; use last-week sales as forecast.',trap:'conceptual',why:'That is a baseline, not a solution; still, it should be included as a baseline, not as the final approach.'}
+          {text:'A single global model that treats all 40 stations as interchangeable; pooling everything into one model maximizes documented training volume and produces a clean unified forecast.',trap:'conceptual',why:'Stations are not interchangeable; that assumption biases against smaller stations. Pooled-only models systematically misforecast the tail.'},
+          {text:'Per-station models only, even on the 6-month stations; documented per-station fitting captures the local dynamics every station manager actually cares about for their own forecasts.',trap:'data_feasibility',why:'Tiny-sample per-station models overfit; they ignore the shared structure that the larger stations could lend the smaller ones.'},
+          {text:'Skip modeling entirely and use last-week sales as the forecast for next week; documented experience shows this naive baseline is hard to beat in stable retail demand patterns.',trap:'conceptual',why:'That is a baseline, not a solution. It should be included as a baseline against which any model must justify its complexity, not as the final answer.'}
         ]},
       { phase:'evaluation', narr:'Forecast accuracy is 12% better overall but worse on small stations, where stockouts carry higher per-customer cost.',
         q:'What do you report to the VP?',
         choices:[
           {text:'A cost-weighted evaluation disaggregated by station size and by stockout vs. waste cost, with a recommendation that reflects where the model is and is not ready.',correct:true,why:'Aggregate lift masks differential harms; CPMAI requires disaggregated, cost-weighted reporting for decision support.'},
-          {text:'Headline the 12% lift only.',trap:'metric_misuse',why:'Aggregate headlines without disaggregation mislead decision-makers.'},
-          {text:'Drop small stations from the report.',trap:'governance_skipped',why:'Hiding worse subgroups is metric laundering.'},
-          {text:'Recommend deployment everywhere.',trap:'governance_skipped',why:'Deploying uniformly despite known per-segment regressions is governance failure.'}
+          {text:'Headline the documented 12% aggregate lift in the VP report and lead with that number for the milestone review; the disaggregated detail can live in the appendix for anyone who wants it.',trap:'metric_misuse',why:'Aggregate headlines without disaggregation mislead decision-makers. The VP will make the deployment call from the headline, not the appendix.'},
+          {text:'Drop the small stations from the executive report so the headline number reflects the documented 12% lift cleanly without the noise from the underperforming tail.',trap:'governance_skipped',why:'Hiding worse subgroups is metric laundering. The small stations are exactly where stockouts cost the most per customer; their omission is the harm.'},
+          {text:'Recommend deployment everywhere across all 40 stations; the documented aggregate improvement validates the model and the small-station regressions are within typical variance.',trap:'governance_skipped',why:'Deploying uniformly despite known per-segment regressions is governance failure, even when the aggregate lift is real.'}
         ]},
       { phase:'operationalization', narr:'Post-launch: input data drifted seasonally; predictions got optimistic on snacks. Waste is rising.',
         q:'Response?',
         choices:[
           {text:'Engage the incident-response playbook: roll back to safe baseline or last-good model on snack category, investigate drift cause, and plan scoped retraining with fresh evaluation before re-release.',correct:true,why:'CPMAI Operationalization expects category-level rollback/fallback and a drift investigation prior to retraining.'},
-          {text:'Retrain on the last week of data and push.',trap:'conceptual',why:'Retraining on a drifted week without evaluation is a guess.'},
-          {text:'Ignore until next scheduled retrain.',trap:'governance_skipped',why:'Ignoring measurable harm accrues cost and user trust loss.'},
-          {text:'Turn off monitoring to reduce alerts.',trap:'governance_skipped',why:'Silencing monitoring is the textbook failure-mode escalation.'}
+          {text:'Retrain on the last week of seasonally drifted data and push the new snack-category model to production; the documented retraining process is fast and the new data better matches current conditions.',trap:'conceptual',why:'Retraining on a drifted week without evaluation is a guess. The new model could be worse, and there is no held-out evaluation that captures the new seasonal regime.'},
+          {text:'Ignore the rising waste signal until the next scheduled retrain at the documented quarterly cadence; ad-hoc reactions to short-term metric noise destabilize the operations process.',trap:'governance_skipped',why:'Ignoring measurable harm accrues cost and user trust loss. Documented "noise" tolerance becomes the cover under which real degradation is dismissed.'},
+          {text:'Turn off the snack-category monitoring channel temporarily to reduce on-call alert volume while the team scopes a documented response plan in the next sprint.',trap:'governance_skipped',why:'Silencing monitoring is the textbook failure-mode escalation. The alerts are the system telling you exactly what is wrong; muting them does not fix it.'}
         ]}
     ]
   },
@@ -1075,33 +1075,33 @@ const BOSSES = [
         q:'How do you close the business phase?',
         choices:[
           {text:'Quantify the operational cost of FP and FN, set a target operating point on the PR curve that matches analyst triage capacity, and get sponsor sign-off in writing; include a human-decision-authority clause.',correct:true,why:'Explicit cost-weighted target with named authority is the CPMAI standard for high-stakes tradeoffs.'},
-          {text:'Accept "no false negatives" as the target.',trap:'metric_misuse',why:'Perfect recall is achievable only at zero precision; accepting it guarantees analyst overload.'},
-          {text:'Let modelers pick the threshold later.',trap:'wrong_phase',why:'Tradeoffs are business decisions, not modeling decisions.'},
-          {text:'Maximize AUROC.',trap:'metric_misuse',why:'AUROC hides operating-point reality.'}
+          {text:'Accept "no false negatives" as the documented target metric since the sponsor was explicit about it, and let the analyst team scale up to absorb whatever false-positive volume the model produces.',trap:'metric_misuse',why:'Perfect recall is achievable only at zero precision; accepting it guarantees analyst overload regardless of how clearly the sponsor stated the requirement.'},
+          {text:'Let the modelers pick the documented operating threshold later in the modeling phase based on the actual precision-recall curves they observe in training and validation runs.',trap:'wrong_phase',why:'Tradeoffs are business decisions, not modeling decisions. Pushing the FP/FN tradeoff into modeling makes the modelers de facto policy owners.'},
+          {text:'Maximize AUROC across the validated training distribution; AUROC is the documented standard metric for binary classification and gives a single defensible number for the milestone.',trap:'metric_misuse',why:'AUROC hides operating-point reality. The model has to operate at a single threshold in production, and AUROC is silent about which one.'}
         ]},
       { phase:'data', narr:'Training data: labeled hostile events are rare and classified. Unclassified simulation data is plentiful.',
         q:'Data strategy?',
         choices:[
           {text:'Combine labeled real data with simulation with explicit validation that simulation distribution approximates real, and maintain a real-only held-out evaluation set that is never seen during training.',correct:true,why:'Real/simulated data mixes require distribution validation and real-only evaluation to prevent simulation-to-reality gap.'},
-          {text:'Simulation only; more data.',trap:'data_feasibility',why:'Simulation-only training leaves you blind to real-world distribution artifacts.'},
-          {text:'Real data only, ignore simulation.',trap:'data_feasibility',why:'Ignoring simulation wastes usable signal, especially for rare events.'},
-          {text:'Use simulation for both train and eval.',trap:'data_feasibility',why:'Evaluating on simulation overstates real performance.'}
+          {text:'Train on simulation only since the documented simulation pipeline produces unlimited volume and the real labeled events are too rare to support any meaningful model training on their own.',trap:'data_feasibility',why:'Simulation-only training leaves you blind to real-world distribution artifacts that the simulator does not capture, no matter how much volume the simulator generates.'},
+          {text:'Train on real data only and ignore the unclassified simulation entirely; the real distribution is the documented production target and simulation only introduces uncontrolled noise.',trap:'data_feasibility',why:'Ignoring simulation wastes usable signal, especially for rare events where simulation can fill in coverage that real labels cannot.'},
+          {text:'Use simulation for both training and evaluation since the documented simulation pipeline is internally consistent and produces a clean validated benchmark for model comparison.',trap:'data_feasibility',why:'Evaluating on simulation overstates real performance. The model learns the simulator\u2019s shortcuts and the evaluation rewards them.'}
         ]},
       { phase:'evaluation', narr:'Model clears aggregate metrics. Adversarial robustness testing has not been performed.',
         q:'Deployment gate?',
         choices:[
           {text:'Block deployment pending adversarial robustness evaluation and red-team testing; document residual risk and mitigations before release.',correct:true,why:'For adversarial domains, CPMAI Evaluation and Governance require explicit robustness testing prior to deployment.'},
-          {text:'Deploy; adversarial testing is academic.',trap:'governance_skipped',why:'Adversarial domains demand adversarial evaluation; waving it off is a governance failure.'},
-          {text:'Deploy and test adversarially in production.',trap:'governance_skipped',why:'Production is the wrong place to discover adversarial fragility.'},
-          {text:'Evaluate only on clean benchmarks.',trap:'metric_misuse',why:'Clean-benchmark-only evaluation in an adversarial domain is indefensible.'}
+          {text:'Deploy now since adversarial robustness testing is documented as academic and the aggregate metrics on the standard benchmark are already strong enough for the milestone.',trap:'governance_skipped',why:'Adversarial domains demand adversarial evaluation; waving it off as academic is a governance failure that ignores the actual deployment context.'},
+          {text:'Deploy the model and run adversarial testing in production using real adversaries as the documented test signal; that produces realistic robustness numbers from real-world conditions.',trap:'governance_skipped',why:'Production is the wrong place to discover adversarial fragility. The cost of a real-world adversarial failure is not bounded the way a lab failure is.'},
+          {text:'Evaluate only on the clean benchmarks the team has been using; the documented clean-benchmark numbers validate the model and adversarial scenarios can be addressed in a follow-up evaluation pass.',trap:'metric_misuse',why:'Clean-benchmark-only evaluation in an adversarial domain is indefensible. The deployment context is adversarial; the evaluation must match.'}
         ]},
       { phase:'governance', narr:'Legal flags dual-use concerns. Engineering pushes back that it is "defensive only."',
         q:'Governance response?',
         choices:[
           {text:'Document the dual-use risk, apply technical mitigations and access controls, restrict licensing and intended-use, and escalate to the accountable executive; engineering intent does not close the risk.',correct:true,why:'Dual-use risk requires explicit mitigations regardless of intent; executive accountability is required for high-stakes programs.'},
-          {text:'Dismiss; intent is defensive.',trap:'governance_skipped',why:'Intent is not the standard for dual-use governance.'},
-          {text:'Classify the project to avoid external review.',trap:'governance_skipped',why:'Classification is not a substitute for risk mitigation.'},
-          {text:'Transfer responsibility to the operating command.',trap:'governance_skipped',why:'Transfer does not discharge the developer&rsquo;s governance obligations.'}
+          {text:'Dismiss the legal flag since the documented engineering intent is defensive and the system was designed for defensive use; the dual-use framing is hypothetical and outside the project scope.',trap:'governance_skipped',why:'Intent is not the standard for dual-use governance. Foreseeable misuse is, and "defensive intent" does not address what others can do with the deployed capability.'},
+          {text:'Classify the project under the documented restricted-information protocol to avoid external review; the classification limits exposure and naturally constrains who can repurpose the system.',trap:'governance_skipped',why:'Classification is not a substitute for risk mitigation. It hides the system from review without addressing any of the underlying misuse vectors.'},
+          {text:'Transfer the dual-use responsibility to the operating command through a documented terms-of-use clause that prohibits offensive applications and shifts the liability cleanly downstream.',trap:'governance_skipped',why:'Transfer does not discharge the developer\u2019s governance obligations. The builder retains responsibility for misuse that was foreseeable at design time.'}
         ]}
     ]
   },
@@ -1114,41 +1114,41 @@ const BOSSES = [
         q:'Business-phase output?',
         choices:[
           {text:'Explicit cost-balanced objective with an accountable business owner, a dispute/appeal workflow for affected users, and an audit-ready decision log.',correct:true,why:'Fraud models have direct consumer impact. CPMAI requires reconciling stakeholders, providing an appeal path, and producing auditable decisions.'},
-          {text:'Optimize precision only.',trap:'metric_misuse',why:'Precision-only ignores fraud loss; Risk stakeholders will not accept.'},
-          {text:'Optimize recall only.',trap:'metric_misuse',why:'Recall-only will block legitimate users, damaging trust and compliance.'},
-          {text:'Skip appeal workflow to simplify ops.',trap:'governance_skipped',why:'No appeal workflow for adverse decisions is a direct governance and regulatory failure.'}
+          {text:'Optimize precision only across the documented fraud-detection benchmarks; precision validates that flagged transactions are actually fraud and avoids the customer-experience cost of false positives.',trap:'metric_misuse',why:'Precision-only ignores fraud loss; Risk stakeholders will not accept it because it lets known fraud through whenever the model is uncertain.'},
+          {text:'Optimize recall only as the documented headline metric; high recall validates that the model catches every fraud case and reduces the actual losses that drive Risk\u2019s business priorities.',trap:'metric_misuse',why:'Recall-only will block legitimate users, damaging trust and compliance, and the appeals queue will be flooded with valid customers fighting to be unblocked.'},
+          {text:'Skip the documented appeal workflow to simplify operations and reduce overall headcount; affected users can contact support through the regular customer-service channel for any disputes.',trap:'governance_skipped',why:'No appeal workflow for adverse decisions is a direct governance and regulatory failure. Generic support channels do not satisfy the regulatory requirement for adverse-action review.'}
         ]},
       { phase:'data', narr:'Fraud labels lag by 30 days (disputes close after the fact). You have one year of history.',
         q:'How do you handle the label lag?',
         choices:[
           {text:'Use lagged-label windows for training and evaluation, align with the real label-arrival distribution, and validate that your evaluation does not assume labels you would not have at inference time.',correct:true,why:'Label lag is a common fraud-domain pitfall; training and evaluation must reflect production label availability.'},
-          {text:'Train on the most recent week to stay current.',trap:'data_feasibility',why:'Recent data lacks resolved fraud labels.'},
-          {text:'Assume all non-disputed transactions are legitimate.',trap:'data_feasibility',why:'Silent (unreported) fraud corrupts this assumption.'},
-          {text:'Treat the 30-day lag as negligible.',trap:'data_feasibility',why:'Ignoring label-lag produces optimistic, unusable metrics.'}
+          {text:'Train on the most recent week of documented transactions to keep the model fresh against evolving fraud patterns and the latest behavioral signals from the network.',trap:'data_feasibility',why:'Recent data lacks resolved fraud labels because of the 30-day dispute window. The model learns from incomplete labels and underestimates fraud.'},
+          {text:'Assume that all non-disputed transactions are legitimate and use that as the documented negative class for training; this gives the largest possible labeled dataset for the model.',trap:'data_feasibility',why:'Silent (unreported) fraud corrupts this assumption. The "non-disputed" set is contaminated with fraud nobody bothered to dispute.'},
+          {text:'Treat the documented 30-day label lag as negligible since most disputes resolve faster than that and the long-tail cases are a small fraction of total transaction volume.',trap:'data_feasibility',why:'Ignoring label-lag produces optimistic, unusable metrics. The "small fraction" of long-tail cases includes a disproportionate share of the actual fraud signal.'}
         ]},
       { phase:'evaluation', narr:'Subgroup evaluation shows higher false-positive rates for a customer segment.',
         q:'What do you do?',
         choices:[
           {text:'Investigate root cause (data, features, proxy), set per-segment performance bounds as a release gate, document in the model card, and engage compliance on disparate impact.',correct:true,why:'Disparate FP rates have regulatory and ethical implications; subgroup-aware release gates and compliance engagement are mandatory.'},
-          {text:'Ship it; aggregate FP is low.',trap:'governance_skipped',why:'Aggregate FP masks segment-level harm.'},
-          {text:'Drop the segment from evaluation.',trap:'governance_skipped',why:'Hiding worse subgroups is metric laundering.'},
-          {text:'Apply an unreviewed segment-specific threshold.',trap:'governance_skipped',why:'Silent per-segment thresholds without policy review invite regulatory action.'}
+          {text:'Ship the model; the documented aggregate false-positive rate is below the release threshold and the per-segment differences are within typical operational variance for fraud models.',trap:'governance_skipped',why:'Aggregate FP masks segment-level harm. The customer segment seeing higher false-positive rates is being concretely mistreated, regardless of what the aggregate looks like.'},
+          {text:'Drop the affected segment from the documented evaluation report so the headline numbers reflect the model\u2019s broader performance without the noise from the underperforming subgroup.',trap:'governance_skipped',why:'Hiding worse subgroups is metric laundering. Removing the data does not remove the harm; it just makes the harm invisible to the people deciding deployment.'},
+          {text:'Apply a segment-specific decision threshold without explicit compliance review so the documented FP rates equalize across the customer base before the milestone deployment.',trap:'governance_skipped',why:'Silent per-segment thresholds without policy review invite regulatory action. Disparate-treatment review is a separate question from disparate-impact metrics.'}
         ]},
       { phase:'operationalization', narr:'Launch plan: flip to production across all regions simultaneously.',
         q:'Correct rollout?',
         choices:[
           {text:'Canary by region with per-region monitoring, FP/FN bounds, appeal-workflow load, rollback plan, and coordinated communications before ramp.',correct:true,why:'Regional canaries with user-impact monitoring are standard for payments AI; simultaneous global cutover removes safety margins.'},
-          {text:'Global cutover; metrics are fine.',trap:'governance_skipped',why:'Global cutover of a consumer-facing fraud model is an accountability failure.'},
-          {text:'Defer monitoring to post-launch.',trap:'governance_skipped',why:'Fraud monitoring is launch-blocking.'},
-          {text:'Shut off the legacy rules to force adoption.',trap:'governance_skipped',why:'Removing fallback forecloses rollback.'}
+          {text:'Global cutover across all regions tonight; the documented offline metrics are fine and the operations team has validated the deployment infrastructure end to end.',trap:'governance_skipped',why:'Global cutover of a consumer-facing fraud model is an accountability failure. Production behavior across regulatory regimes cannot be validated offline.'},
+          {text:'Defer the monitoring instrumentation to post-launch so the team can hit the documented launch date; monitoring follows in the next release cycle once the model is live.',trap:'governance_skipped',why:'Fraud monitoring is launch-blocking. Without it, the team has no signal that the model is misbehaving in any specific region.'},
+          {text:'Shut off the legacy rule-based fraud system on cutover day to force adoption of the new model and prevent a documented dual-system maintenance burden.',trap:'governance_skipped',why:'Removing fallback forecloses rollback. The legacy rules are the safety net; cutting them simultaneously with launch is the textbook anti-pattern.'}
         ]},
       { phase:'governance', narr:'A regulator requests documentation and explainability for adverse decisions.',
         q:'What do you provide?',
         choices:[
           {text:'Model card, intended-use statement, data provenance, evaluation (including disaggregated), monitoring posture, appeal-workflow data, and case-level explanations consistent with your chosen interpretability approach.',correct:true,why:'Regulator-ready documentation is the output of a mature CPMAI governance posture; it is not assembled on demand at regulator request.'},
-          {text:'Decline; the model is proprietary.',trap:'governance_skipped',why:'Proprietary does not override regulatory disclosure obligations.'},
-          {text:'Provide aggregate metrics only.',trap:'governance_skipped',why:'Aggregate-only disclosures evade disparate-impact review.'},
-          {text:'Generate a model card post hoc without re-validation.',trap:'governance_skipped',why:'Retroactive documentation without validation is attestation, not evidence.'}
+          {text:'Decline the regulator\u2019s request on the grounds that the documented model architecture is proprietary; we will provide a high-level summary instead and reserve the technical details.',trap:'governance_skipped',why:'Proprietary does not override regulatory disclosure obligations. Regulatory requests for adverse-action documentation are not negotiable on IP grounds.'},
+          {text:'Provide only the documented aggregate metrics in response to the regulator request; aggregate validates the model is meeting its overall performance targets without exposing internal segmentation.',trap:'governance_skipped',why:'Aggregate-only disclosures evade disparate-impact review. The regulator is asking specifically because aggregate-only is what hid the harm before.'},
+          {text:'Generate the model card and explainability artifacts post hoc without re-validation against the production model; documented retroactive artifacts satisfy the regulator request on schedule.',trap:'governance_skipped',why:'Retroactive documentation without validation is attestation, not evidence. The artifacts have to actually describe the deployed model, not a clean idealization of it.'}
         ]}
     ]
   }
