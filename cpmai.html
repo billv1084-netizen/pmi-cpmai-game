@@ -199,7 +199,7 @@
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.14</span></div>
+      <div class="brand">CPMAI &middot; Signal in the Dark <span class="version-badge" title="App version">v0.15</span></div>
       <div class="title" id="screen-title">Commander Console</div>
     </div>
     <div class="hud" id="hud">
@@ -420,7 +420,7 @@ const SCENARIOS = [
     narr:'Station Commander Reyes tells you: "I want to use AI for crew health." No specific problem. No target. No baseline. Budget meeting is in 48 hours.',
     q:'What is your first move?',
     choices:[
-      {text:'Define the business problem with Reyes and medical officers before any data work.',correct:true,why:'CPMAI Phase 1, Business Understanding. The deliverable is a written problem statement with measurable success criteria and an explicit decision about whether AI is the right tool at all. Without that, every later phase optimizes the wrong target.'},
+      {text:'Define the business problem with Reyes and medical officers before any data work.',correct:true,why:'CPMAI Phase I, Business Understanding. The deliverable is a written problem statement with measurable success criteria and an explicit decision about whether AI is the right tool at all. Without that, every later phase optimizes the wrong target.'},
       {text:'Pull telemetry overnight so data is ready when the problem is clarified later.',trap:'wrong_phase',why:'Wrong-phase trap. Data Understanding before Business Understanding is the most common CPMAI failure. With no problem statement, you collect the wrong data.'},
       {text:'Benchmark off-the-shelf prediction models so there is progress to show at the meeting.',trap:'wrong_phase',why:'Wrong-phase trap. Model shopping before the problem is framed is theater. Feels productive, isn\u2019t. The exam favors this distractor for that reason.'},
       {text:'Set a 99% accuracy target with Reyes to lock in the project goal.',trap:'metric_misuse',why:'Metric-misuse trap. A target chosen with no business context is meaningless: 99% accuracy on what population, at what cost asymmetry, against what baseline?'}
@@ -475,7 +475,7 @@ const SCENARIOS = [
     q:'How do you frame this in Business Understanding?',
     choices:[
       {text:'Problem type is a Modeling-phase question. In Business Understanding we confirm it is an optimization problem with a defined objective (e.g., minimize fuel subject to time constraints) and that AI/ML adds value over classical optimization.',correct:true,why:'CPMAI keeps problem framing (business) separate from algorithm class (modeling). Classical OR methods may solve this; ML is not required just because "optimization" is in the title.'},
-      {text:'Start building a reinforcement-learning agent immediately; RL is the obvious fit for sequential routing decisions across the 14 waypoints and gives the team something concrete to demo to stakeholders.',trap:'wrong_phase',why:'Algorithm selection in phase 1 skips the business gate and the classical-baseline check. \"Obvious fit\" is exactly the framing that bypasses Phase 1 in failed projects.'},
+      {text:'Start building a reinforcement-learning agent immediately; RL is the obvious fit for sequential routing decisions across the 14 waypoints and gives the team something concrete to demo to stakeholders.',trap:'wrong_phase',why:'Algorithm selection in Phase I skips the business gate and the classical-baseline check. \"Obvious fit\" is exactly the framing that bypasses Phase I in failed projects.'},
       {text:'It is unsupervised because there are no explicit labels in the cargo-routing logs and the algorithm has to discover route patterns from the historical waypoint sequences alone.',trap:'conceptual',why:'\"No labels\" does not automatically mean unsupervised ML; optimization problems are their own class with their own toolkit (linear programming, OR, planners) that may not need ML at all.'},
       {text:'Confirm which onboard sensors we have at each waypoint and then decide the algorithm class once we know what input data is actually available across the route network.',trap:'wrong_phase',why:'Sensor inventory is Data Understanding. Business framing comes first; otherwise sensors drive the problem instead of the problem driving sensor needs.'}
     ]},
@@ -982,7 +982,7 @@ const BOSSES = [
         choices:[
           {text:'A written problem statement naming the clinical decision, success criteria, and authority.',correct:true,why:'Clinical-AI Business Understanding must specify the decision being supported, the target patient population, success criteria, error-cost asymmetry, and explicit human-decision authority \u2014 all before any model work.'},
           {text:'A technical roadmap with the transformer architecture selected after lead-clinician review.',trap:'wrong_phase',why:'Architecture selection before problem framing is the failure mode that produced the original 80% AI-project failure rate.'},
-          {text:'A formal budget proposal for the GPU procurement that Engineering already submitted.',trap:'wrong_phase',why:'Compute procurement without a bounded problem is a classic governance flag and a Phase 1 skip.'},
+          {text:'A formal budget proposal for the GPU procurement that Engineering already submitted.',trap:'wrong_phase',why:'Compute procurement without a bounded problem is a classic governance flag and a Phase I skip.'},
           {text:'A 95% accuracy target on last year\u2019s diagnostic case mix as benchmark.',trap:'metric_misuse',why:'Accuracy on an unspecified case mix, with no cost asymmetry, is not a meaningful clinical target.'}
         ]},
       { phase:'data', narr:'Day 30: Three hospitals have 5 years of labeled imaging. Two have 1 year. Seven hospitals have never labeled images. Demographics across hospitals are very different.',
@@ -1871,7 +1871,7 @@ const CAMPAIGN_XP = {best:15, ok:7, trap:0, complete:25, perfect:50};
 // Plain-language explanations for each trap type — used in the per-decision recap.
 const TRAP_EXPLAINERS = {
   wrong_phase:'<b>Wrong phase.</b> You picked an action that belongs to a later (or earlier) CPMAI phase than the one you are in. CPMAI runs Business Understanding \u2192 Data Understanding \u2192 Data Preparation \u2192 Model Development \u2192 Model Evaluation \u2192 Operationalization. Skipping forward almost always costs you rework.',
-  data_feasibility:'<b>Data feasibility.</b> You missed a problem with the data itself \u2014 volume, quality, distribution, access, or class balance. Data feasibility issues do not get fixed downstream; they have to be acknowledged in Phase 1 (Go/No-Go) and either resolved or used to adjust scope.',
+  data_feasibility:'<b>Data feasibility.</b> You missed a problem with the data itself \u2014 volume, quality, distribution, access, or class balance. Data feasibility issues do not get fixed downstream; they have to be acknowledged in Phase I (Go/No-Go) and either resolved or used to adjust scope.',
   metric_misuse:'<b>Metric misuse.</b> You used the wrong metric, or used a right metric incorrectly. Common variants on the exam: accuracy on imbalanced data, training-set metrics reported as performance, business KPIs replaced by technical loss values.',
   governance_skipped:'<b>Governance skipped.</b> You bypassed a Responsible-AI checkpoint \u2014 PIA, bias review, transparency artifact, audit trail. CPMAI treats Responsible AI as continuous across phases, not a one-time check.',
   conceptual:'<b>Conceptual confusion.</b> You used a CPMAI term incorrectly, conflated two related-but-distinct concepts, or framed a problem in language CPMAI does not accept (e.g. solution-first instead of problem-first).'
@@ -1904,23 +1904,23 @@ const CHAPTERS = [
        {prompt:'Your first move as AI Program Lead?',
         options:[
           {label:'Schedule a kickoff with the Captain, Ren, Khoury, and Wei to align on the business problem before any technical work begins.', tag:'best', flag:'kickoff_aligned',
-           consequence:'Textbook Phase 1 Business Understanding. Alignment is the project lead\u2019s first deliverable. You set the meeting; Ren nods; Khoury logs it. No data touched, and that is correct \u2014 CPMAI insists you understand the problem before the data.'},
+           consequence:'Textbook Phase I Business Understanding. Alignment is the project lead\u2019s first deliverable. You set the meeting; Ren nods; Khoury logs it. No data touched, and that is correct \u2014 CPMAI insists you understand the problem before the data.'},
           {label:'Pull the telemetry overnight and start training a baseline classifier so the team has something concrete to react to by morning.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. Building before understanding is the most common AI-project failure mode. Phase 1 is not optional preamble \u2014 it is where you discover what problem you are actually solving. A baseline against the wrong problem is not progress.'},
+           consequence:'Wrong-phase trap. Building before understanding is the most common AI-project failure mode. Phase I is not optional preamble \u2014 it is where you discover what problem you are actually solving. A baseline against the wrong problem is not progress.'},
           {label:'Ask Khoury to draft a Privacy Impact Assessment on the telemetry while you read up on the prior team\u2019s notes.', tag:'ok',
-           consequence:'Defensible \u2014 governance work belongs in Phase 1. But a PIA answers \u201care we allowed to use this data\u201d which is premature until you know what problem the data is for. You skipped stakeholder alignment. Acceptable, not optimal.'},
+           consequence:'Defensible \u2014 governance work belongs in Phase I. But a PIA answers \u201care we allowed to use this data\u201d which is premature until you know what problem the data is for. You skipped stakeholder alignment. Acceptable, not optimal.'},
           {label:'Reuse the previous AI Program Lead\u2019s project plan as a template and adjust the dates so the team can start executing immediately.', tag:'trap', trapType:'conceptual',
-           consequence:'Conceptual trap. The previous lead\u2019s plan failed; reusing its structure imports the same Phase 1 errors. Every CPMAI project starts from problem definition for that project, not from a template. Speed without understanding is how you fail twice.'}
+           consequence:'Conceptual trap. The previous lead\u2019s plan failed; reusing its structure imports the same Phase I errors. Every CPMAI project starts from problem definition for that project, not from a template. Speed without understanding is how you fail twice.'}
         ]
        },
        {prompt:'Ren asks how you intend to spend the next forty-eight hours. What do you tell him?',
         options:[
           {label:'Stakeholder interviews and a signed problem statement. Nothing technical until the business problem is named and approved.', tag:'best', flag:'kickoff_aligned',
-           consequence:'Right answer. The Phase 1 deliverable is a problem statement \u2014 the decision being supported, the stakeholders, the cost of the status quo. Ren told you this in the briefing: business problem first. The forty-eight hours are for that.'},
+           consequence:'Right answer. The Phase I deliverable is a problem statement \u2014 the decision being supported, the stakeholders, the cost of the status quo. Ren told you this in the briefing: business problem first. The forty-eight hours are for that.'},
           {label:'Stand up a training pipeline with Lt. Shah so the team can iterate quickly once formal requirements arrive.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. Pipeline standup is Phase 3 / Phase 4 work. CPMAI is iterative but not reversible \u2014 a pipeline built against an unclear problem either gets thrown away or, worse, locks the team into the wrong architecture.'},
+           consequence:'Wrong-phase trap. Pipeline standup is Phase III / Phase IV work. CPMAI is iterative but not reversible \u2014 a pipeline built against an unclear problem either gets thrown away or, worse, locks the team into the wrong architecture.'},
           {label:'Draft a project charter and risk register based on what you already know about the mission.', tag:'ok',
-           consequence:'Acceptable but premature. A charter written before stakeholder interviews is a guess at what the project is. Do the interviews first; the charter writes itself afterward. CPMAI Phase 1 puts interviews before artifacts.'},
+           consequence:'Acceptable but premature. A charter written before stakeholder interviews is a guess at what the project is. Do the interviews first; the charter writes itself afterward. CPMAI Phase I puts interviews before artifacts.'},
           {label:'Reuse the previous AI Lead\u2019s data-handling protocols verbatim so the legal-and-compliance review is one signature instead of a full pass.', tag:'trap', trapType:'governance_skipped',
            consequence:'Governance-skipped trap. \u201cReuse the prior protocols\u201d sounds efficient but bypasses the project-specific PIA. Each AI project handles different data with different risk profiles; governance is not a one-time signoff. Khoury would never sign that.'}
         ]
@@ -1933,7 +1933,8 @@ const CHAPTERS = [
      keyTerms:[
        '<b>CPMAI Methodology</b>: 6-phase iterative framework \u2014 Business Understanding, Data Understanding, Data Preparation, Model Development, Model Evaluation, Model Operationalization.',
        '<b>Responsible AI</b> runs across all phases \u2014 not a separate phase.',
-       '<b>Business Understanding</b> (Phase 1) is always the starting point. Skipping it is the #1 failure mode.'
+       '<b>Trustworthy AI Principles</b> \u2014 PMI publishes two overlapping lists. Methodology Overview names <i>Ethical, Responsible, Transparent, Governed, Explainable</i>. The 50Q Study Book names <i>Fairness, Transparency, Explainability, Accountability, Privacy</i>. Recognize either on the exam; the answer key uses whichever list the question is built around.',
+       '<b>Business Understanding</b> (Phase I) is always the starting point. Skipping it is the #1 failure mode.'
      ],
      traps:[
        'Building before clarifying the business problem (wrong-phase trap).',
@@ -1951,8 +1952,8 @@ const CHAPTERS = [
    {type:'brief', speaker:'Ren (quietly, before you speak)', title:'Task 1 \u2014 Identify the Problem to Be Solved',
      body:[
        'Before you say anything, Commander, remember the discipline. Your job in this meeting is not to propose a solution. It is to <span class="keyterm">identify the problem</span>. That means naming the decision the business needs to make, the stakeholders it affects, and the current cost of making that decision without AI support.',
-       'Use the four tools of Task 1: <span class="keyterm">stakeholder interviews</span> (who lives with this problem), <span class="keyterm">process analysis</span> (how are decisions made today), <span class="keyterm">user personas</span> (who will actually use the solution), and <span class="keyterm">pattern mapping</span> (which of the Seven Patterns of AI fits this problem).',
-       'The Seven Patterns are: Recognition, Conversation & Human Interaction, Predictive Analytics, Patterns & Anomalies, Autonomous Systems, Goal-Driven Systems, and Hyperpersonalization. Every AI problem maps to one or more of these. If a problem does not cleanly map, that is a signal the problem is not well-framed yet.'
+       'Use the five tools of Task 1: <span class="keyterm">stakeholder interviews</span> (who lives with this problem), <span class="keyterm">process analysis</span> (how are decisions made today), <span class="keyterm">user personas</span> (who will actually use the solution), <span class="keyterm">pattern mapping</span> (which of the Seven Patterns of AI fits this problem), and <span class="keyterm">SME validation</span> (subject matter experts confirm the problem statement is accurate before Phase I closes \u2014 this is the fifth ECO enabler many candidates miss).',
+       'The Seven Patterns are: Recognition, Conversation & Human Interaction, Predictive Analytics & Decision Support (PMI also calls this "Predictive Analytics and Decisions"), Patterns & Anomalies, Autonomous Systems, Goal-Driven Systems, and Hyperpersonalization. Every AI problem maps to one or more of these. If a problem does not cleanly map, that is a signal the problem is not well-framed yet.'
      ]
    },
    /* --- Reinforcement beat: applying Task 1 ----------------------- */
@@ -1972,7 +1973,7 @@ const CHAPTERS = [
           {label:'An answer to whether the signal is alien, since the crew is anxious and the Captain wants visibility.', tag:'trap', trapType:'conceptual',
            consequence:'Conceptual trap. You conflated a curiosity question with a business problem. The Captain does not need to know if it is alien \u2014 she needs to know what action to take. Frame the decision, not the mystery.'},
           {label:'A classifier trained on labeled signal data and evaluated against held-out examples for accuracy.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. That is a Phase 4 (Model Development) and Phase 5 (Evaluation) plan, not a Phase 1 problem statement. Phase 1 names the decision the model is supporting; method choice comes later.'}
+           consequence:'Wrong-phase trap. That is a Phase IV (Model Development) and Phase V (Evaluation) plan, not a Phase I problem statement. Phase I names the decision the model is supporting; method choice comes later.'}
         ]
        },
        {prompt:'Ibarra: "In one sentence, what is this project doing?" Your answer:',
@@ -1980,7 +1981,7 @@ const CHAPTERS = [
           {label:'Giving you a defensible signal classification so you can choose approach, mark-and-report, or withdraw within the decision window.', tag:'best', flag:'problem_framed_decision',
            consequence:'Correct. You named the stakeholder (Captain), the decision (three options), the time bound (decision window), and the output (classification). That is a CPMAI-valid problem statement, sized to one sentence.'},
           {label:'Running a transformer model on the signal spectrogram to extract latent features for downstream analysis.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. That is a Phase 4 architecture description, not a Phase 1 problem statement. The exam will hand you four answers like this and ask which is the actual problem. The right answer always names the decision, not the model.'},
+           consequence:'Wrong-phase trap. That is a Phase IV architecture description, not a Phase I problem statement. The exam will hand you four answers like this and ask which is the actual problem. The right answer always names the decision, not the model.'},
           {label:'Reducing risk exposure when the ship encounters unknown-origin contacts in deep space.', tag:'ok',
            consequence:'Acceptable but vague. A dozen non-AI interventions \u2014 better radar, longer recon windows, doctrine changes \u2014 would also satisfy it. CPMAI problem statements bound the solution space by naming the specific decision and stakeholder.'},
           {label:'Building the Captain a tool she can trust to make the right call when there is no time to think.', tag:'trap', trapType:'conceptual',
@@ -1994,12 +1995,12 @@ const CHAPTERS = [
      body:[
        'The Captain just asked the right question: <span class="keyterm">why AI</span>. Most problems do not need AI. AI is the correct tool when a human cannot process the volume, speed, or dimensionality of the data in the time available, or when the pattern is too subtle for rule-based systems.',
        'For signal classification, Recognition and Patterns & Anomalies are the candidate patterns. Recognition applies when you want to categorize inputs into known classes. Patterns & Anomalies applies when you want to distinguish \u201cusual\u201d from \u201cunusual.\u201d For a signal of unknown origin, both might apply: recognize natural-vs-artificial, and flag anomalies that match neither.',
-       'You will be tempted to commit to an algorithm now. Do not. Committing to an algorithm in Phase 1 is a common trap\u2014that is a Phase 4 decision. Right now you are only committing to the <span class="keyterm">pattern</span>.'
+       'You will be tempted to commit to an algorithm now. Do not. Committing to an algorithm in Phase I is a common trap\u2014that is a Phase IV decision. Right now you are only committing to the <span class="keyterm">pattern</span>.'
      ]
    },
    /* --- Reinforcement beat: pattern vs. algorithm --------------- */
    {type:'narr', text:'Lt. Shah pulls up a slide. It says: PATTERN \u2192 ALGORITHM \u2192 ARCHITECTURE \u2192 IMPLEMENTATION. Each arrow has a phase number above it.'},
-   {type:'dlg', speaker:'Lt. Priya Shah', line:'Cheat sheet I made for the team. Pattern is Phase 1. Algorithm is Phase 4. Architecture is mid-Phase 4. Implementation is Phase 6. Three out of four are not your problem this week.'},
+   {type:'dlg', speaker:'Lt. Priya Shah', line:'Cheat sheet I made for the team. Pattern is Phase I. Algorithm is Phase IV. Architecture is mid-Phase IV. Implementation is Phase VI. Three out of four are not your problem this week.'},
    {type:'dlg', speaker:'Captain Ibarra', line:'And if I asked you right now to commit to a neural network?'},
    {type:'dlg', speaker:'Ren', line:'Wrong question, Captain \u2014 with respect. The right question this week is which pattern fits. Algorithm choice is downstream of seeing the data. We do not have the data yet.'},
    {type:'dlg', speaker:'Captain Ibarra', line:'Noted. I will stop asking the wrong question.'},
@@ -2008,11 +2009,11 @@ const CHAPTERS = [
        {prompt:'Which AI pattern do you commit to for the problem framing?',
         options:[
           {label:'Recognition plus Patterns & Anomalies \u2014 classify into known classes, flag signals that do not fit either.', tag:'best',
-           consequence:'Right. You held the framing at pattern-level, not algorithm-level. Two of the Seven Patterns mapped, with clear job assignments: Recognition handles the known, Patterns & Anomalies handles the residual. Algorithm choice is deferred to Phase 4.'},
+           consequence:'Right. You held the framing at pattern-level, not algorithm-level. Two of the Seven Patterns mapped, with clear job assignments: Recognition handles the known, Patterns & Anomalies handles the residual. Algorithm choice is deferred to Phase IV.'},
           {label:'Convolutional neural network trained on the signal spectrogram with a softmax classifier head.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. CNN-with-softmax is an algorithm and architecture description \u2014 Phase 4 work. Phase 1 commits to a pattern, not an algorithm. The exam tests this distinction directly.'},
-          {label:'Predictive Analytics \u2014 we predict whether the signal will turn out to be hostile based on historical patterns.', tag:'trap', trapType:'conceptual',
-           consequence:'Conceptual trap. Predictive Analytics forecasts future states from historical data. This is a classification problem on present data \u2014 Recognition / Patterns & Anomalies, not Predictive Analytics. Pattern names are not interchangeable.'},
+           consequence:'Wrong-phase trap. CNN-with-softmax is an algorithm and architecture description \u2014 Phase IV work. Phase I commits to a pattern, not an algorithm. The exam tests this distinction directly.'},
+          {label:'Predictive Analytics & Decision Support \u2014 we predict whether the signal will turn out to be hostile based on historical patterns.', tag:'trap', trapType:'conceptual',
+           consequence:'Conceptual trap. Predictive Analytics & Decision Support forecasts future states from historical data. This is a classification problem on present data \u2014 Recognition / Patterns & Anomalies, not Predictive Analytics. Pattern names are not interchangeable.'},
           {label:'Goal-Driven Systems \u2014 we let the AI optimize toward the safest outcome for the ship.', tag:'trap', trapType:'conceptual',
            consequence:'Conceptual trap. Goal-Driven Systems is the pattern for AI agents that pursue defined objectives through search or planning (e.g. game-playing AI). You are doing classification, not optimization. Picking by what sounds safe instead of what fits is a common exam mistake.'}
         ]
@@ -2022,11 +2023,11 @@ const CHAPTERS = [
           {label:'Recognition to categorize the signal into known classes, with Patterns & Anomalies catching residuals the classifier cannot place.', tag:'best',
            consequence:'Correct. Two complementary patterns from the Seven, each with a clear job. This is exactly how the Seven Patterns are designed to compose: a primary pattern for the main task, a secondary pattern for the cases the primary cannot handle.'},
           {label:'A transformer-based architecture fine-tuned on signal embeddings, using contrastive learning for the unknown class.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. You jumped past pattern entirely into architecture and training methodology. Those are Phase 4 decisions. CPMAI Task 1 asks which of the Seven Patterns fits, not which model family or training scheme.'},
+           consequence:'Wrong-phase trap. You jumped past pattern entirely into architecture and training methodology. Those are Phase IV decisions. CPMAI Task 1 asks which of the Seven Patterns fits, not which model family or training scheme.'},
           {label:'Autonomous Systems \u2014 the ship\u2019s AI recommends the action and the Captain confirms before execution.', tag:'trap', trapType:'conceptual',
            consequence:'Conceptual trap. Autonomous Systems is the pattern for AI that acts on the world (drones, vehicles, autonomous agents). You are building a classifier; the human stays in the decision loop. This is Recognition + Patterns & Anomalies.'},
           {label:'Hyperpersonalization \u2014 we tune the classification thresholds to the Captain\u2019s individual risk tolerance.', tag:'trap', trapType:'conceptual',
-           consequence:'Conceptual trap. Hyperpersonalization is the pattern for AI that adapts outputs to individual users (recommendations, content tailoring). Tuning thresholds is a Phase 5 calibration task, not a CPMAI pattern. Two errors in one sentence.'}
+           consequence:'Conceptual trap. Hyperpersonalization is the pattern for AI that adapts outputs to individual users (recommendations, content tailoring). Tuning thresholds is a Phase V calibration task, not a CPMAI pattern. Two errors in one sentence.'}
         ]
        }
      ]
@@ -2054,7 +2055,7 @@ const CHAPTERS = [
           {label:'Ninety-five percent classification accuracy across the full signal corpus.', tag:'trap', trapType:'metric_misuse',
            consequence:'Metric-misuse trap. Accuracy alone is the classic exam tell. On an imbalanced corpus (1,900 natural / 480 artificial / 20 unknown), 95% can be reached by always predicting \u201cnatural.\u201d The KPI must include per-class performance and a business metric.'},
           {label:'We tune optimization targets during model development and report final numbers in evaluation.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. CPMAI Phase 1 (Task 8) requires success criteria defined before any modeling begins. Defining success after the model is built is how projects ship things nobody asked for. The KPI is a Phase 1 commitment.'},
+           consequence:'Wrong-phase trap. CPMAI Phase I (Task 8) requires success criteria defined before any modeling begins. Defining success after the model is built is how projects ship things nobody asked for. The KPI is a Phase I commitment.'},
           {label:'Improvement over the bridge crew\u2019s current ability to interpret signals manually.', tag:'trap', trapType:'conceptual',
            consequence:'Conceptual trap. \u201cImprovement\u201d is a direction, not a target. CPMAI success criteria must be specific, measurable, and tied to the business decision. \u201cBetter than today\u201d does not pass governance review and cannot be audited.'}
         ]
@@ -2068,7 +2069,7 @@ const CHAPTERS = [
           {label:'If the Captain trusts the output enough to act on it without overriding the recommendation.', tag:'trap', trapType:'conceptual',
            consequence:'Conceptual trap. Trust and override-rate are downstream consequences of a successful project, not the success criteria themselves. Task 8 demands measurable thresholds, not desired outcomes. \u201cThe Captain trusts it\u201d cannot be specified or signed.'},
           {label:'When the model converges and the team feels confident in the validation results.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. Model convergence and team confidence are Phase 4/5 process indicators, not Phase 1 success criteria. Defining success in process terms instead of outcome terms is the most common Task 8 failure on the exam.'}
+           consequence:'Wrong-phase trap. Model convergence and team confidence are Phase IV/V process indicators, not Phase I success criteria. Defining success in process terms instead of outcome terms is the most common Task 8 failure on the exam.'}
         ]
        }
      ]
@@ -2078,13 +2079,13 @@ const CHAPTERS = [
    {type:'end', debrief:{
      keyTerms:[
        '<b>Task 1: Identify the Problem</b> \u2014 name the decision, the stakeholder, and the cost of status quo. Not a technology statement.',
-       '<b>Seven Patterns of AI</b>: Recognition, Conversation & Human Interaction, Predictive Analytics, Patterns & Anomalies, Autonomous Systems, Goal-Driven Systems, Hyperpersonalization.',
-       '<b>Pattern vs. Algorithm</b>: Phase 1 commits to pattern; Phase 4 commits to algorithm.',
+       '<b>Seven Patterns of AI</b>: Recognition, Conversation & Human Interaction, Predictive Analytics & Decision Support (a.k.a. "Predictive Analytics and Decisions"), Patterns & Anomalies, Autonomous Systems, Goal-Driven Systems, Hyperpersonalization.',
+       '<b>Pattern vs. Algorithm</b>: Phase I commits to pattern; Phase IV commits to algorithm.',
        '<b>Task 8: Success Criteria</b> \u2014 business metric + technical metric + measurable threshold + validation method.'
      ],
      traps:[
        'Leading with technology ("we need an ML model") instead of the decision.',
-       'Committing to an algorithm in Phase 1.',
+       'Committing to an algorithm in Phase I.',
        'Accuracy-only KPIs on imbalanced problems.',
        'Defining success after the model is built instead of before.'
      ],
@@ -2099,16 +2100,16 @@ const CHAPTERS = [
    {type:'dlg', speaker:'Ren', line:'Commander, Captain wants a Go/No-Go by end of day. Before you build an opinion, remember Task 2.'},
    {type:'brief', speaker:'Ren', title:'Task 2 \u2014 Evaluate Initial AI Feasibility',
      body:[
-       'The <span class="keyterm">AI Go/No-Go Assessment</span> is the most important checkpoint in Phase 1. Stopping a project here is not failure\u2014it is smart project management. You assess across <span class="keyterm">four dimensions</span>, and if any one fails, the overall recommendation is No-Go or scope-adjustment.',
-       '<b>Technical feasibility</b>: can current AI technology solve this problem to the required accuracy with the available compute? <b>Data feasibility</b>: does the required data exist, at sufficient quality and quantity, and can we obtain it ethically and legally? <b>Business feasibility</b>: does expected value justify investment, and is the organization ready to adopt? <b>Implementation feasibility</b>: can it integrate into existing systems, with the right skills on the team, in the required timeframe?',
-       'A Go on three dimensions and a No-Go on one is not a Go. The exam will test this hard. A common trap is to hand-wave over data feasibility because the team is enthusiastic\u2014that is how AI projects die six months in.'
+       'The <span class="keyterm">AI Go/No-Go Assessment</span> is the most important checkpoint in Phase I. Stopping a project here is not failure\u2014it is smart project management. You assess across <span class="keyterm">three dimensions</span>, and if any one fails, the overall recommendation is No-Go or scope-adjustment.',
+       '<b>Business feasibility</b>: does the expected value justify investment, can non-AI alternatives address the need, and is the organization ready to adopt? <b>Data feasibility</b>: does the required data exist, at sufficient quality and quantity, and can we obtain it ethically and legally? <b>Implementation feasibility</b> (PMI also calls this <b>Execution feasibility</b>): does the team have the skills, the technology, the infrastructure, the timeline, and the budget to integrate this into existing systems? Technical concerns roll up here \u2014 PMI does not list a separate "Technical" dimension.',
+       'A Go on two dimensions and a No-Go on one is not a Go. The exam will test this hard \u2014 the Study Book lists "treating Go/No-Go as a single feasibility check" as a common trap. A common variant is to hand-wave over data feasibility because the team is enthusiastic\u2014that is how AI projects die six months in.'
      ]
    },
    /* --- Reinforcement beat: how Go/No-Go really works ----------- */
    {type:'dlg', speaker:'Dr. Khoury', line:'One framing that helps: a Go/No-Go is not a yes/no on the project. It is a yes/no on <i>this scope</i> with <i>this data</i>. If one dimension is red, the methodology asks whether there is a smaller scope that would turn it green.'},
    {type:'dlg', speaker:'Ren', line:'Right. <b>Scope adjustment</b> is a first-class outcome, not a consolation prize. A Go on a smaller problem you can actually solve beats a Go on a bigger problem that will fail in month four.'},
    {type:'dlg', speaker:'Chief Engineer Wei', line:'And from my side: implementation feasibility includes \u201cwill my team accept this?\u201d. I have shut down two AI rollouts because the operators flat refused to use the output. That is a real No-Go signal, not a soft one.'},
-   {type:'dlg', speaker:'Ren', line:'Adoption risk is in there too \u2014 Task 6 \u2014 but for the Go/No-Go itself, the four dimensions are Technical, Data, Business, Implementation. Memorize them. The exam will test them by name.'},
+   {type:'dlg', speaker:'Ren', line:'Adoption risk is in there too \u2014 Task 6, but for the Go/No-Go itself, the three dimensions are Business, Data, and Implementation. PMI sometimes calls the third one "Execution feasibility" \u2014 it is the same dimension. Memorize all three. The exam will test them by name and will offer a four-dimension option as a distractor.'},
    {type:'dlg', speaker:'Lt. Priya Shah', line:'Commander, I pulled the labeled signal corpus. We have 2,400 signals with confirmed labels: 1,900 natural, 480 human-made, 20 unknown. That is our training data.'},
    {type:'dec', id:'ch2-data-feas', label:'Assessing data feasibility for the Go/No-Go',
      variants:[
@@ -2119,9 +2120,9 @@ const CHAPTERS = [
           {label:'Twenty-four hundred labeled signals is plenty. Data feasibility is green.', tag:'trap', trapType:'data_feasibility',
            consequence:'Data-feasibility trap. The aggregate count is fine; the class-level count is catastrophic. This is the exact blind spot that kills AI projects six months in. Data feasibility is about whether you have enough data for each thing the model must learn.'},
           {label:'We will generate synthetic \u201cunknown\u201d signals during data preparation to balance the classes.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. Synthetic data generation is Phase 3 work and \u2014 by definition \u2014 you cannot synthesize an \u201cunknown\u201d distribution because you do not know what it looks like. You cannot synthesize past a Phase 1 feasibility problem.'},
+           consequence:'Wrong-phase trap. Synthetic data generation is Phase III work and \u2014 by definition \u2014 you cannot synthesize an \u201cunknown\u201d distribution because you do not know what it looks like. You cannot synthesize past a Phase I feasibility problem.'},
           {label:'Use the data as-is. The audit can happen at evaluation when we have actual numbers to defend.', tag:'trap', trapType:'governance_skipped',
-           consequence:'Governance-skipped trap. Phase 1 governance is non-negotiable, especially around data-quality disclosures. Hiding a known feasibility issue from the Go/No-Go and surfacing it later is how AI programs get suspended by oversight committees.'}
+           consequence:'Governance-skipped trap. Phase I governance is non-negotiable, especially around data-quality disclosures. Hiding a known feasibility issue from the Go/No-Go and surfacing it later is how AI programs get suspended by oversight committees.'}
         ]
        },
        {prompt:'Lt. Shah drops the corpus on the table: 1,900 natural, 480 human-made, 20 unknown. Your data feasibility call?',
@@ -2132,8 +2133,8 @@ const CHAPTERS = [
            consequence:'Data-feasibility trap. Treating aggregate count as the feasibility check is the classic exam mistake. Twenty examples cannot teach a third class; the model will collapse to two-class predictions on the third class and the project will be judged a failure.'},
           {label:'Delay the project eight weeks while we collect another two hundred \u201cunknown\u201d examples.', tag:'ok',
            consequence:'Acceptable but expensive. Scope adjustment \u2014 dropping the third class \u2014 delivers value now while data is collected. CPMAI explicitly recognizes scope adjustment as a Go path; choosing delay when scope-adjust is available leaves value on the table.'},
-          {label:'Push the imbalance issue to Phase 4 and handle it with class weights or focal loss.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. Class weighting and focal loss are Phase 4 techniques and they cannot manufacture information that twenty samples do not contain. You are pretending a Phase 1 feasibility problem is a Phase 4 modeling decision.'}
+          {label:'Push the imbalance issue to Phase IV and handle it with class weights or focal loss.', tag:'trap', trapType:'wrong_phase',
+           consequence:'Wrong-phase trap. Class weighting and focal loss are Phase IV techniques and they cannot manufacture information that twenty samples do not contain. You are pretending a Phase I feasibility problem is a Phase IV modeling decision.'}
         ]
        }
      ]
@@ -2145,21 +2146,21 @@ const CHAPTERS = [
        {prompt:'Holt is on the line. What is your recommendation?',
         options:[
           {label:'Go with scope adjustment. Two-class classifier, anomaly-flagging for residuals, Captain stays in the loop, three-class scope deferred.', tag:'best', flag:'go_scope_adjusted',
-           consequence:'Correct Go/No-Go call. Three of four feasibility dimensions cleared (technical, business, implementation), data was scope-adjusted to match what the corpus supports, and Khoury\u2019s human-in-the-loop condition is preserved. This is what scope adjustment is for.'},
+           consequence:'Correct Go/No-Go call. All three feasibility dimensions resolve: business is green, implementation is green (Wei has the latency budget), and data is yellow but scope-adjusted to match what the corpus actually supports. Khoury\u2019s human-in-the-loop condition is preserved. This is what scope adjustment is for.'},
           {label:'Go on the original three-class scope. The team will make twenty unknowns work with class weighting.', tag:'trap', trapType:'data_feasibility',
-           consequence:'Data-feasibility trap. You greenlit a project with one red feasibility dimension by promising to fix it during modeling. CPMAI does not allow this \u2014 a known data-feasibility issue must be resolved or scope-adjusted in Phase 1, not deferred.'},
+           consequence:'Data-feasibility trap. You greenlit a project with one red feasibility dimension by promising to fix it during modeling. CPMAI does not allow this \u2014 a known data-feasibility issue must be resolved or scope-adjusted in Phase I, not deferred.'},
           {label:'No-Go. Recommend six weeks of data collection before reassessment.', tag:'ok',
            consequence:'Defensible but not CPMAI-preferred. Scope adjustment is a first-class Go outcome, not a consolation prize. You could deliver the two-class capability now and continue collecting data for the three-class expansion. Killing the project leaves value on the table.'},
           {label:'Go on the original scope and skip the Khoury review to meet Holt\u2019s seventy-two-hour deadline.', tag:'trap', trapType:'governance_skipped',
            consequence:'Governance-skipped trap. The Responsible-AI sign-off is not optional and is not negotiable on schedule grounds. Skipping it to meet a deadline is exactly the failure mode CPMAI\u2019s governance discipline exists to prevent.'}
         ]
        },
-       {prompt:'Whiteboard reads Technical G, Data R, Business G, Implementation G. Holt: "Your call."',
+       {prompt:'Whiteboard reads Business G, Data R, Implementation G. Holt: "Your call."',
         options:[
           {label:'Conditional Go. Adjust scope to two-class with anomaly-flagging, human-in-the-loop decision, three-class deferred.', tag:'best', flag:'go_scope_adjusted',
-           consequence:'CPMAI explicitly allows a Go on scope-adjusted terms. You preserved three green dimensions, neutralized the red by reframing the problem, and kept Khoury\u2019s human-in-the-loop requirement. This is feasibility assessment doing its job.'},
-          {label:'Go. We address the data gap in Phase 4 with oversampling and class weighting.', tag:'trap', trapType:'wrong_phase',
-           consequence:'Wrong-phase trap. Oversampling and class weighting are Phase 4 techniques and they do not manufacture information not in the data. You are pushing a Phase 1 feasibility problem into Phase 4 and hoping. The exam marks this as a process failure.'},
+           consequence:'CPMAI explicitly allows a Go on scope-adjusted terms. You preserved the two green dimensions, neutralized the red by reframing the problem, and kept Khoury\u2019s human-in-the-loop requirement. This is feasibility assessment doing its job.'},
+          {label:'Go. We address the data gap in Phase IV with oversampling and class weighting.', tag:'trap', trapType:'wrong_phase',
+           consequence:'Wrong-phase trap. Oversampling and class weighting are Phase IV techniques and they do not manufacture information not in the data. You are pushing a Phase I feasibility problem into Phase IV and hoping. The exam marks this as a process failure.'},
           {label:'No-Go. One red is a red project.', tag:'ok',
            consequence:'Principled but not CPMAI-correct. The methodology treats one red as a scope signal, not a kill signal. Ask whether a smaller scope turns the red green \u2014 here, two-class scope does. Killing the project when scope adjustment was available is overkill.'},
           {label:'Go pending. Defer the recommendation until the team produces an updated data-quality report next week.', tag:'trap', trapType:'conceptual',
@@ -2211,10 +2212,10 @@ const CHAPTERS = [
      ]
    },
    {type:'narr', text:'You commit the PoC scope to the project log. Khoury counter-signs. The clock starts.'},
-   {type:'dlg', speaker:'Ren', line:'Good chapter, Commander. Tomorrow: Data Understanding. Phase 2. Lt. Shah will run that one.'},
+   {type:'dlg', speaker:'Ren', line:'Good chapter, Commander. Tomorrow: Data Understanding. Phase II. Lt. Shah will run that one.'},
    {type:'end', debrief:{
      keyTerms:[
-       '<b>Task 2: AI Go/No-Go Assessment</b> across four feasibility dimensions: Technical, Data, Business, Implementation.',
+       '<b>Task 2: AI Go/No-Go Assessment</b> across <i>three</i> feasibility dimensions: Business, Data, Implementation (PMI also calls the third "Execution"). Watch for distractor options that name four dimensions \u2014 wrong.',
        '<b>Data feasibility</b> assesses both volume and class-level distribution \u2014 not just total count.',
        '<b>Scope adjustment</b> is a valid Go path when one dimension is weak \u2014 not automatic No-Go.',
        '<b>PoC vs. Pilot</b>: PoC proves technical feasibility in isolation; Pilot proves business value in real workflow.',
@@ -2226,7 +2227,7 @@ const CHAPTERS = [
        'Conflating PoC and pilot.',
        'Training and evaluating on the same data (metric_misuse trap).'
      ],
-     summary:'Go/No-Go signed. PoC scoped correctly. You kept the Captain in the loop and adjusted scope to match what the data supports. Phase 1 is closing. Phase 2 (Data Understanding) begins next chapter.'
+     summary:'Go/No-Go signed. PoC scoped correctly. You kept the Captain in the loop and adjusted scope to match what the data supports. Phase I is closing. Phase II (Data Understanding) begins next chapter.'
    }}
   ]
  }
